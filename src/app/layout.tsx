@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { SITE_CONFIG } from "@/lib/constants/site";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo/metadata";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -25,14 +26,36 @@ const jetbrainsMono = JetBrains_Mono({
   preload: true,
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0A1020" },
+    { media: "(prefers-color-scheme: light)", color: "#EEF2FB" },
+  ],
+};
+
 export const metadata: Metadata = {
   title: {
-    default: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
+    default: SITE_CONFIG.seoTitle,
     template: `%s | ${SITE_CONFIG.name}`,
   },
-  description: SITE_CONFIG.description,
+  description: SITE_CONFIG.seoDescription,
   applicationName: SITE_CONFIG.name,
+  authors: [{ name: SITE_CONFIG.name, url: SITE_CONFIG.url }],
+  creator: SITE_CONFIG.name,
+  publisher: SITE_CONFIG.name,
+  keywords: [
+    "NEXORA",
+    "digital tools",
+    "BMI calculator",
+    "AI Studio",
+    "productivity workspace",
+    "online calculators",
+    "knowledge hub",
+  ],
   metadataBase: new URL(SITE_CONFIG.url),
+  manifest: "/manifest.webmanifest",
   alternates: {
     canonical: "/",
   },
@@ -40,23 +63,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: SITE_CONFIG.url,
-    title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
-    description: SITE_CONFIG.description,
+    title: SITE_CONFIG.seoTitle,
+    description: SITE_CONFIG.seoDescription,
     siteName: SITE_CONFIG.name,
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
-    description: SITE_CONFIG.description,
-    images: ["/opengraph-image"],
+    title: SITE_CONFIG.seoTitle,
+    description: SITE_CONFIG.seoDescription,
+    images: [DEFAULT_OG_IMAGE.url],
   },
 };
 

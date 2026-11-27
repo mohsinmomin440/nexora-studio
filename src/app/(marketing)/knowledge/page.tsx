@@ -3,12 +3,14 @@ import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { KnowledgeHubClient } from "@/features/knowledge/components/knowledge-hub-client";
 import { getAllArticles } from "@/features/knowledge/data/articles";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Knowledge Hub",
   description:
     "Explore original essays, technical guides, and tutorials across Artificial Intelligence, Technology, Business, Productivity, and Digital Skills.",
-};
+  path: "/knowledge",
+});
 
 export default function KnowledgePage() {
   const articles = getAllArticles();

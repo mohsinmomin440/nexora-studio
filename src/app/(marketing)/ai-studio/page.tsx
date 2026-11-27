@@ -7,12 +7,14 @@ import { AiStudioClient } from "@/features/ai/components/ai-studio-client";
 import { getAiProviderStatus } from "@/features/ai/server-provider";
 import { createClient, getAuthenticatedContext } from "@/lib/supabase/server";
 import type { AiConversationRow } from "@/types/database";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "AI Studio",
   description:
     "Nine server-secured AI workflows for writing, planning, summarizing, and structured brainstorming.",
-};
+  path: "/ai-studio",
+});
 
 async function AiStudioWorkspaceLoader() {
   const providerStatus = getAiProviderStatus();

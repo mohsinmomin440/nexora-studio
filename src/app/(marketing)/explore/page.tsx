@@ -6,12 +6,14 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { ExploreClient } from "@/features/explore/components/explore-client";
 import { getAllArticles } from "@/features/knowledge/data/articles";
 import { getAllTools } from "@/features/tools/data/catalog";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Explore Ecosystem",
   description:
     "Discover trending digital tools, curated categories, featured experiences, and technology resources across NEXORA.",
-};
+  path: "/explore",
+});
 
 export default function ExplorePage() {
   const tools = getAllTools();

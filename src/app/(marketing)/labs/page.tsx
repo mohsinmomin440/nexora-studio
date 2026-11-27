@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { LabsInteractiveClient } from "@/features/labs/components/labs-interactive";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Innovation Labs (Beta)",
   description:
     "Explore experimental NEXORA prototypes, beta visual modeling tools, and request early access.",
-};
+  path: "/labs",
+});
 
 export default function LabsPage() {
   return (

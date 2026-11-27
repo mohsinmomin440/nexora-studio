@@ -3,12 +3,14 @@ import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { ToolsDirectoryClient } from "@/features/tools/components/tools-directory-client";
 import { getAllTools } from "@/features/tools/data/catalog";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Digital Tools Directory",
   description:
     "16+ fast, accurate digital calculators, timers, converters, QR generators, and security tools ready without login.",
-};
+  path: "/tools",
+});
 
 export default function ToolsPage() {
   const tools = getAllTools();

@@ -7,6 +7,7 @@ import {
   getRelatedTools,
   getToolBySlug,
 } from "@/features/tools/data/catalog";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export function generateStaticParams() {
   return getAllTools().map((tool) => ({ slug: tool.slug }));
@@ -22,10 +23,11 @@ export async function generateMetadata(
     return { title: "Tool Not Found" };
   }
 
-  return {
+  return buildPageMetadata({
     title: tool.name,
     description: tool.description,
-  };
+    path: `/tools/${tool.slug}`,
+  });
 }
 
 export default async function ToolDetailPage(
