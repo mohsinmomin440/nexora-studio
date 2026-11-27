@@ -5,6 +5,7 @@ import { Loader2, NotebookPen, Pencil, Pin, Plus, Search, Trash2 } from "lucide-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 import {
   createNoteAction,
   deleteNoteAction,
@@ -20,13 +21,21 @@ import {
 } from "@/features/tools/components/tool-ui";
 import type { NoteRow, ProjectRow } from "@/types/database";
 
+interface NotesManagerProps {
+  notes: NoteRow[];
+  projects?: Array<Pick<ProjectRow, "id" | "title">>;
+  totalCount?: number;
+  currentPage?: number;
+  totalPages?: number;
+}
+
 export function NotesManager({
   notes,
-  projects,
-}: {
-  notes: NoteRow[];
-  projects: ProjectRow[];
-}) {
+  projects = [],
+  totalCount,
+  currentPage = 1,
+  totalPages = 1,
+}: NotesManagerProps) {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [tagsRaw, setTagsRaw] = useState("");
@@ -223,11 +232,16 @@ export function NotesManager({
                       <button
                         type="button"
                         disabled={isPending}
-                        onClick={() =>
+                        onClick={() => {
+                          setError(null);
                           startTransition(async () => {
-                            await togglePinNoteAction(note.id, !note.is_pinned);
-                          })
-                        }
+                            const res = await togglePinNoteAction(
+                              note.id,
+                              !note.is_pinned
+                            );
+                            if (!res.ok) setError(res.error);
+                          });
+                        }}
                         aria-label={note.is_pinned ? "Unpin note" : "Pin note"}
                         className={`glass-pill inline-flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer ${
                           note.is_pinned
@@ -248,11 +262,13 @@ export function NotesManager({
                       <button
                         type="button"
                         disabled={isPending}
-                        onClick={() =>
+                        onClick={() => {
+                          setError(null);
                           startTransition(async () => {
-                            await deleteNoteAction(note.id);
-                          })
-                        }
+                            const res = await deleteNoteAction(note.id);
+                            if (!res.ok) setError(res.error);
+                          });
+                        }}
                         aria-label={`Delete ${note.title}`}
                         className="glass-pill inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--nexora-muted)] hover:text-rose-400 cursor-pointer"
                       >
@@ -278,6 +294,12 @@ export function NotesManager({
             ))}
           </div>
         )}
+
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+        />
       </div>
     </div>
   );

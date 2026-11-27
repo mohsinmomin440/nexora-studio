@@ -7,25 +7,25 @@ import { SITE_CONFIG } from "@/lib/constants/site";
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
+    <section className="relative overflow-hidden pt-4 pb-6 sm:pt-5 sm:pb-7 lg:pt-6 lg:pb-8">
       <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="flex flex-col items-start lg:col-span-7">
-            <Badge variant="cyan" className="mb-6">
+            <Badge variant="cyan" className="mb-3">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{SITE_CONFIG.tagline}</span>
             </Badge>
 
-            <h1 className="font-display text-4xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-5xl lg:text-6xl lg:leading-[1.06]">
+            <h1 className="font-display text-4xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-5xl lg:text-[3.25rem] lg:leading-[1.06]">
               Ideas deserve a{" "}
               <span className="text-gradient-accent">bigger universe.</span>
             </h1>
 
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--nexora-muted)] sm:text-lg sm:leading-relaxed">
+            <p className="mt-3.5 max-w-2xl text-base leading-relaxed text-[var(--nexora-muted)] sm:text-lg">
               {SITE_CONFIG.heroSubtitle}
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-3.5">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <ButtonLink href="/explore" variant="primary" size="lg">
                 <Compass className="h-4 w-4" aria-hidden="true" />
                 Explore NEXORA
@@ -37,7 +37,7 @@ export function HeroSection() {
               </ButtonLink>
             </div>
 
-            <div className="mt-10 grid w-full max-w-xl grid-cols-1 gap-3 border-t border-[var(--nexora-border)] pt-7 sm:grid-cols-3">
+            <div className="mt-5 grid w-full max-w-xl grid-cols-1 gap-2 border-t border-[var(--nexora-border)] pt-4 sm:grid-cols-3">
               <div className="flex items-center gap-2.5 text-sm text-[var(--nexora-muted)]">
                 <Wrench className="h-4 w-4 shrink-0 text-[var(--nexora-cyan)]" aria-hidden="true" />
                 <span>Tools without login</span>

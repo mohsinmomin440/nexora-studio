@@ -45,6 +45,20 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     tags: ["units", "conversion", "metric", "temperature", "storage"],
     isNew: true,
   },
+  {
+    slug: "bmi-calculator",
+    name: "BMI Calculator",
+    category: "Math",
+    shortDescription:
+      "Calculate Body Mass Index, WHO classification, healthy weight range, and BMI Prime.",
+    description:
+      "Compute Body Mass Index cleanly across metric (kg/cm) or imperial (lbs/ft & in) measurements with WHO category guidance, ideal healthy weight targets, BMI Prime, and Ponderal Index.",
+    formula: "BMI = kg / m²",
+    iconKey: "scale",
+    tags: ["bmi", "body mass index", "health", "weight", "height", "fitness", "calculator"],
+    trending: true,
+    isNew: true,
+  },
 
   // Finance
   {

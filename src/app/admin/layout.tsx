@@ -5,7 +5,7 @@ import { AmbientBackdrop } from "@/components/layout/ambient-backdrop";
 import { ButtonLink } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
 import { AdminShell } from "@/features/admin/components/admin-shell";
-import { getAdminBundle } from "@/features/admin/queries";
+import { requireAdminContext } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: {
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 };
 
 async function AdminGate({ children }: { children: React.ReactNode }) {
-  const ctx = await getAdminBundle();
+  const ctx = await requireAdminContext("/admin");
 
-  if (!ctx.authorized) {
+  if (!ctx.isAdmin) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
         <GlassCard variant="strong" padding="lg" className="max-w-md text-center">

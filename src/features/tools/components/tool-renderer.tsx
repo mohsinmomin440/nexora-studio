@@ -9,8 +9,9 @@ import {
   ProfitMarginTool,
 } from "@/features/tools/components/implementations/finance-tools";
 import {
-  PercentageCalculatorTool,
   AverageCalculatorTool,
+  BmiCalculatorTool,
+  PercentageCalculatorTool,
   UnitConverterTool,
 } from "@/features/tools/components/implementations/math-tools";
 import {
@@ -29,6 +30,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
   "average-calculator": AverageCalculatorTool,
   "unit-converter": UnitConverterTool,
+  "bmi-calculator": BmiCalculatorTool,
   "emi-calculator": EmiCalculatorTool,
   "gst-calculator": GstCalculatorTool,
   "simple-interest-calculator": SimpleInterestTool,

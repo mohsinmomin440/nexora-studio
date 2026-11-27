@@ -82,7 +82,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.4,
             }}
           >
-            15+ Digital Tools · 9 AI Studio Workflows · Personal Workspace · Knowledge Hub
+            16+ Digital Tools · 9 AI Studio Workflows · Personal Workspace · Knowledge Hub
           </div>
         </div>
 

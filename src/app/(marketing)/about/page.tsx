@@ -51,18 +51,18 @@ const PRINCIPLES = [
 
 export default function AboutPage() {
   return (
-    <div className="py-12 sm:py-16">
-      <Container className="space-y-14">
-        <div className="max-w-3xl">
+    <div className="py-6 sm:py-10">
+      <Container className="space-y-7">
+        <div className="max-w-2xl">
           <Badge variant="accent">About NEXORA</Badge>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-4xl">
             {SITE_CONFIG.tagline}
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[var(--nexora-muted)] sm:text-lg">
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--nexora-muted)] sm:text-base">
             {SITE_CONFIG.description}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-1.5">
             {BRAND_TRAITS.map((trait) => (
               <Badge key={trait} variant="default">
                 {trait}
@@ -71,28 +71,28 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <GlassCard variant="strong" padding="lg">
+        <div className="grid gap-4 md:grid-cols-2">
+          <GlassCard variant="strong" padding="md">
             <p className="text-xs font-semibold tracking-wider text-[var(--nexora-cyan)] uppercase">
               Mission
             </p>
-            <h2 className="mt-3 font-display text-2xl font-bold text-[var(--nexora-text)]">
-              Tools, intelligence, and clarity in one place
+            <h2 className="mt-2 font-display text-xl font-bold text-[var(--nexora-text)]">
+              Tools, AI, and clarity in one place
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--nexora-muted)] sm:text-base">
-              Bring powerful digital tools, intelligent technology, creativity, and productivity together in one accessible platform—so turning ideas into shipped work feels effortless.
+            <p className="mt-2 text-sm leading-relaxed text-[var(--nexora-muted)]">
+              Unite everyday digital utilities, AI workflows, and personal project tracking in one accessible platform.
             </p>
           </GlassCard>
 
-          <GlassCard variant="strong" padding="lg">
+          <GlassCard variant="strong" padding="md">
             <p className="text-xs font-semibold tracking-wider text-[var(--nexora-accent)] uppercase">
               Vision
             </p>
-            <h2 className="mt-3 font-display text-2xl font-bold text-[var(--nexora-text)]">
-              A global destination to explore and create
+            <h2 className="mt-2 font-display text-xl font-bold text-[var(--nexora-text)]">
+              One destination to explore and build
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--nexora-muted)] sm:text-base">
-              Build a global digital destination where people can discover possibilities, create structured projects, learn emerging skills, and innovate without fragmented tooling.
+            <p className="mt-2 text-sm leading-relaxed text-[var(--nexora-muted)]">
+              Help builders discover solutions, learn practical concepts, and execute projects without fragmented tools.
             </p>
           </GlassCard>
         </div>
@@ -100,22 +100,22 @@ export default function AboutPage() {
         <section aria-labelledby="about-principles-heading">
           <h2
             id="about-principles-heading"
-            className="mb-6 font-display text-2xl font-bold text-[var(--nexora-text)] sm:text-3xl"
+            className="mb-4 font-display text-xl font-bold text-[var(--nexora-text)] sm:text-2xl"
           >
-            Engineering & Design Principles
+            Core Principles
           </h2>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PRINCIPLES.map((item) => {
               const Icon = item.icon;
               return (
-                <GlassCard key={item.title} variant="interactive">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--nexora-border-strong)] bg-[var(--nexora-accent)]/12 text-[var(--nexora-cyan)]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                <GlassCard key={item.title} variant="interactive" padding="sm" className="p-4">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--nexora-border-strong)] bg-[var(--nexora-accent)]/12 text-[var(--nexora-cyan)]">
+                    <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-4 font-display text-lg font-semibold text-[var(--nexora-text)]">
+                  <h3 className="mt-3 font-display text-base font-semibold text-[var(--nexora-text)]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--nexora-muted)]">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--nexora-muted)]">
                     {item.description}
                   </p>
                 </GlassCard>
@@ -124,11 +124,11 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <GlassCard variant="strong" padding="lg" className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <div className="space-y-3">
-            <NexoraLogo size="md" showTagline />
-            <p className="max-w-xl text-sm text-[var(--nexora-muted)]">
-              Start exploring our 15 built-in tools or reach out with suggestions and feedback.
+        <GlassCard variant="strong" padding="md" className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1.5">
+            <NexoraLogo size="sm" showTagline />
+            <p className="text-xs text-[var(--nexora-muted)] sm:text-sm">
+              Try all 16 built-in tools or share feedback anytime.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

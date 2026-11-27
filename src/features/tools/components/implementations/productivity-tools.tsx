@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
@@ -36,6 +36,9 @@ function playChime() {
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
     osc.connect(gain);
     gain.connect(ctx.destination);
+    osc.onended = () => {
+      void ctx.close().catch(() => {});
+    };
     osc.start();
     osc.stop(ctx.currentTime + 0.46);
   } catch {
@@ -43,22 +46,123 @@ function playChime() {
   }
 }
 
-export function PomodoroTimerTool() {
-  const [durations, setDurations] = useState({
+interface PomodoroState {
+  durations: Record<PomodoroPhase, number>;
+  phase: PomodoroPhase;
+  secondsLeft: number;
+  running: boolean;
+  completedSessions: number;
+}
+
+type PomodoroAction =
+  | { type: "TICK" }
+  | { type: "TOGGLE_RUNNING" }
+  | { type: "RESET" }
+  | { type: "SWITCH_PHASE"; phase: PomodoroPhase }
+  | { type: "UPDATE_DURATION"; target: PomodoroPhase; minutes: number };
+
+const INITIAL_POMODORO_STATE: PomodoroState = {
+  durations: {
     focus: 25,
     shortBreak: 5,
     longBreak: 15,
-  });
-  const [phase, setPhase] = useState<PomodoroPhase>("focus");
-  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
-  const [running, setRunning] = useState(false);
-  const [completedSessions, setCompletedSessions] = useState(0);
+  },
+  phase: "focus",
+  secondsLeft: 25 * 60,
+  running: false,
+  completedSessions: 0,
+};
+
+function pomodoroReducer(
+  state: PomodoroState,
+  action: PomodoroAction
+): PomodoroState {
+  switch (action.type) {
+    case "TICK": {
+      if (!state.running) return state;
+      if (state.secondsLeft > 1) {
+        return { ...state, secondsLeft: state.secondsLeft - 1 };
+      }
+
+      if (state.phase === "focus") {
+        const nextCount = state.completedSessions + 1;
+        const nextPhase: PomodoroPhase =
+          nextCount % 4 === 0 ? "longBreak" : "shortBreak";
+        return {
+          ...state,
+          running: false,
+          completedSessions: nextCount,
+          phase: nextPhase,
+          secondsLeft: state.durations[nextPhase] * 60,
+        };
+      }
+
+      return {
+        ...state,
+        running: false,
+        phase: "focus",
+        secondsLeft: state.durations.focus * 60,
+      };
+    }
+
+    case "TOGGLE_RUNNING":
+      return { ...state, running: !state.running };
+
+    case "RESET":
+      return {
+        ...state,
+        running: false,
+        secondsLeft: state.durations[state.phase] * 60,
+      };
+
+    case "SWITCH_PHASE":
+      return {
+        ...state,
+        running: false,
+        phase: action.phase,
+        secondsLeft: state.durations[action.phase] * 60,
+      };
+
+    case "UPDATE_DURATION": {
+      const maxMinutes =
+        action.target === "focus"
+          ? 120
+          : action.target === "shortBreak"
+            ? 60
+            : 90;
+      const safeMinutes = Math.min(
+        maxMinutes,
+        Math.max(1, Math.round(Number.isFinite(action.minutes) ? action.minutes : 1))
+      );
+      const nextDurations = {
+        ...state.durations,
+        [action.target]: safeMinutes,
+      };
+      return {
+        ...state,
+        durations: nextDurations,
+        secondsLeft:
+          action.target === state.phase && !state.running
+            ? safeMinutes * 60
+            : state.secondsLeft,
+      };
+    }
+  }
+}
+
+export function PomodoroTimerTool() {
+  const [state, dispatch] = useReducer(pomodoroReducer, INITIAL_POMODORO_STATE);
+  const { durations, phase, secondsLeft, running, completedSessions } = state;
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const soundRef = useRef(soundEnabled);
+  const stateRef = useRef(state);
   useEffect(() => {
     soundRef.current = soundEnabled;
   }, [soundEnabled]);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   const totalPhaseSeconds = Math.max(60, durations[phase] * 60);
 
@@ -66,45 +170,21 @@ export function PomodoroTimerTool() {
     if (!running) return;
 
     const interval = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev > 1) return prev - 1;
-
-        if (soundRef.current) playChime();
-        setRunning(false);
-
-        if (phase === "focus") {
-          setCompletedSessions((count) => {
-            const nextCount = count + 1;
-            const nextPhase: PomodoroPhase =
-              nextCount % 4 === 0 ? "longBreak" : "shortBreak";
-            setPhase(nextPhase);
-            setSecondsLeft(durations[nextPhase] * 60);
-            return nextCount;
-          });
-        } else {
-          setPhase("focus");
-          setSecondsLeft(durations.focus * 60);
-        }
-
-        return 0;
-      });
+      if (stateRef.current.secondsLeft <= 1 && soundRef.current) {
+        playChime();
+      }
+      dispatch({ type: "TICK" });
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [running, phase, durations]);
+  }, [running]);
 
   const switchPhase = (nextPhase: PomodoroPhase) => {
-    setRunning(false);
-    setPhase(nextPhase);
-    setSecondsLeft(durations[nextPhase] * 60);
+    dispatch({ type: "SWITCH_PHASE", phase: nextPhase });
   };
 
   const updateDuration = (target: PomodoroPhase, minutes: number) => {
-    const safeMinutes = Math.min(120, Math.max(1, Math.round(minutes || 1)));
-    setDurations((prev) => ({ ...prev, [target]: safeMinutes }));
-    if (target === phase && !running) {
-      setSecondsLeft(safeMinutes * 60);
-    }
+    dispatch({ type: "UPDATE_DURATION", target, minutes });
   };
 
   const minutesDisplay = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
@@ -176,7 +256,7 @@ export function PomodoroTimerTool() {
           <Button
             variant="primary"
             size="lg"
-            onClick={() => setRunning((prev) => !prev)}
+            onClick={() => dispatch({ type: "TOGGLE_RUNNING" })}
           >
             {running ? (
               <>
@@ -194,10 +274,7 @@ export function PomodoroTimerTool() {
           <Button
             variant="glass"
             size="md"
-            onClick={() => {
-              setRunning(false);
-              setSecondsLeft(durations[phase] * 60);
-            }}
+            onClick={() => dispatch({ type: "RESET" })}
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset

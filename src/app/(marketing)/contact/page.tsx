@@ -13,16 +13,16 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="py-12 sm:py-16">
+    <div className="py-6 sm:py-10">
       <Container>
-        <div className="mb-10 max-w-3xl">
-          <Badge variant="cyan">NEXORA Contact & Feedback</Badge>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-5xl">
+        <div className="mb-6 max-w-2xl">
+          <Badge variant="cyan">NEXORA Contact</Badge>
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-4xl">
             Share feedback or{" "}
-            <span className="text-gradient-accent">propose a capability.</span>
+            <span className="text-gradient-accent">propose a tool.</span>
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[var(--nexora-muted)] sm:text-lg">
-            Every submission is validated with Zod and routed through our server API into the NEXORA feedback queue once Supabase is configured.
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--nexora-muted)] sm:text-base">
+            Send tool ideas, bug reports, or questions directly to our queue.
           </p>
         </div>
 
@@ -64,9 +64,9 @@ export default function ContactPage() {
                 </code>{" "}
                 and{" "}
                 <code className="font-mono text-xs text-[var(--nexora-cyan)]">
-                  SUPABASE_SERVICE_ROLE_KEY
+                  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
                 </code>{" "}
-                in <code className="font-mono text-xs">.env.local</code> (Phase 3 schema).
+                in <code className="font-mono text-xs">.env.local</code>.
               </p>
             </GlassCard>
           </div>

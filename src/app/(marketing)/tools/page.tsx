@@ -7,23 +7,23 @@ import { getAllTools } from "@/features/tools/data/catalog";
 export const metadata: Metadata = {
   title: "Digital Tools Directory",
   description:
-    "15+ fast, accurate digital calculators, timers, converters, QR generators, and security tools ready without login.",
+    "16+ fast, accurate digital calculators, timers, converters, QR generators, and security tools ready without login.",
 };
 
 export default function ToolsPage() {
   const tools = getAllTools();
 
   return (
-    <div className="py-12 sm:py-16">
+    <div className="py-6 sm:py-10">
       <Container>
-        <div className="mb-10 max-w-3xl">
+        <div className="mb-6 max-w-2xl">
           <Badge variant="cyan">NEXORA Tools</Badge>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-5xl">
-            Digital tools built for{" "}
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-4xl">
+            Digital tools for{" "}
             <span className="text-gradient-accent">speed and precision.</span>
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[var(--nexora-muted)] sm:text-lg">
-            Every calculator, converter, timer, and generator runs instantly in your browser with validated inputs, transparent formulas, and zero login barriers.
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--nexora-muted)] sm:text-base">
+            16 instant calculators, converters, timers, and generators—validated locally with zero sign-in.
           </p>
         </div>
 

@@ -3,6 +3,25 @@ import { z } from "zod";
 export const PROJECT_STATUSES = ["idea", "active", "paused", "completed"] as const;
 export const PRIORITIES = ["low", "medium", "high"] as const;
 
+export const positiveIdSchema = z.number().int().positive();
+
+function isValidAvatarUrl(val: string): boolean {
+  if (!val) return true;
+  if (/[\x00-\x1F\x7F\s]/.test(val)) return false;
+
+  try {
+    const parsed = new URL(val);
+    if (parsed.username || parsed.password) return false;
+    if (parsed.protocol === "https:") return Boolean(parsed.hostname);
+    if (parsed.protocol === "http:") {
+      return parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export const projectSchema = z.object({
   title: z
     .string()
@@ -48,6 +67,17 @@ export const noteSchema = z.object({
   tags: z.array(z.string().trim().min(1).max(32)).max(10).default([]),
 });
 
+export const savedToolSchema = z.object({
+  toolSlug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(80)
+    .regex(/^[a-z0-9-]+$/, "Invalid tool slug."),
+  toolName: z.string().trim().min(1).max(100),
+  category: z.string().trim().min(1).max(40),
+});
+
 export const profileUpdateSchema = z.object({
   fullName: z
     .string()
@@ -64,8 +94,5 @@ export const profileUpdateSchema = z.object({
     .trim()
     .max(500)
     .default("")
-    .refine(
-      (val) => !val || val.startsWith("https://") || val.startsWith("http://"),
-      "Avatar URL must be a valid HTTP(S) URL."
-    ),
+    .refine(isValidAvatarUrl, "Avatar URL must be a valid HTTPS URL."),
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
 import { ToolField, ToolInput } from "@/features/tools/components/tool-ui";
 import { createClient } from "@/lib/supabase/client";
-import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import { sanitizeRedirectPath } from "@/lib/utils/security";
+import { useSupabaseConfig } from "@/hooks/use-supabase-config";
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -66,17 +67,15 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get("next");
-  const safeNext =
-    nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
-      ? nextParam
-      : "/dashboard";
+  const safeNext = sanitizeRedirectPath(nextParam, "/dashboard");
   const callbackError = searchParams.get("error");
+  const { isConfigured, error: configError } = useSupabaseConfig();
 
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(
     callbackError
       ? "Authentication link expired or invalid. Please sign in again."
-      : null
+      : configError ?? null
   );
 
   const {
@@ -89,8 +88,8 @@ export function LoginForm() {
 
   const onSubmit = async (values: LoginValues) => {
     setServerError(null);
-    if (!getSupabasePublicEnv().isConfigured) {
-      setServerError("Supabase environment variables are not configured.");
+    if (!isConfigured) {
+      setServerError(configError ?? "Supabase environment variables are not configured.");
       return;
     }
 
@@ -203,7 +202,8 @@ export function LoginForm() {
 
 export function RegisterForm() {
   const router = useRouter();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const { isConfigured, error: configError } = useSupabaseConfig();
+  const [serverError, setServerError] = useState<string | null>(configError ?? null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const {
@@ -218,8 +218,8 @@ export function RegisterForm() {
     setServerError(null);
     setSuccessMessage(null);
 
-    if (!getSupabasePublicEnv().isConfigured) {
-      setServerError("Supabase environment variables are not configured.");
+    if (!isConfigured) {
+      setServerError(configError ?? "Supabase environment variables are not configured.");
       return;
     }
 
@@ -347,7 +347,8 @@ export function RegisterForm() {
 }
 
 export function ForgotPasswordForm() {
-  const [serverError, setServerError] = useState<string | null>(null);
+  const { isConfigured, error: configError } = useSupabaseConfig();
+  const [serverError, setServerError] = useState<string | null>(configError ?? null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const {
@@ -362,8 +363,8 @@ export function ForgotPasswordForm() {
     setServerError(null);
     setSuccessMessage(null);
 
-    if (!getSupabasePublicEnv().isConfigured) {
-      setServerError("Supabase environment variables are not configured.");
+    if (!isConfigured) {
+      setServerError(configError ?? "Supabase environment variables are not configured.");
       return;
     }
 
@@ -435,8 +436,19 @@ export function ForgotPasswordForm() {
 
 export function ResetPasswordForm() {
   const router = useRouter();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const { isConfigured, error: configError } = useSupabaseConfig();
+  const [serverError, setServerError] = useState<string | null>(configError ?? null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [redirectPending, setRedirectPending] = useState(false);
+
+  useEffect(() => {
+    if (!redirectPending) return;
+    const timer = setTimeout(() => {
+      router.push("/dashboard");
+      router.refresh();
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [redirectPending, router]);
 
   const {
     register,
@@ -449,9 +461,10 @@ export function ResetPasswordForm() {
   const onSubmit = async (values: ResetPasswordValues) => {
     setServerError(null);
     setSuccessMessage(null);
+    setRedirectPending(false);
 
-    if (!getSupabasePublicEnv().isConfigured) {
-      setServerError("Supabase environment variables are not configured.");
+    if (!isConfigured) {
+      setServerError(configError ?? "Supabase environment variables are not configured.");
       return;
     }
 
@@ -466,10 +479,7 @@ export function ResetPasswordForm() {
     }
 
     setSuccessMessage("Password updated! Redirecting to your dashboard...");
-    setTimeout(() => {
-      router.push("/dashboard");
-      router.refresh();
-    }, 1000);
+    setRedirectPending(true);
   };
 
   return (

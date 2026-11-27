@@ -26,7 +26,7 @@ const PLANS: PlanDefinition[] = [
     monthlyPrice: 0,
     yearlyPrice: 0,
     features: [
-      "All 15+ digital tools without login",
+      "All 16+ digital tools without login",
       "Browse all Knowledge Hub guides",
       "15 AI Studio generations / month",
       "Personal workspace (Projects, Tasks, Notes)",

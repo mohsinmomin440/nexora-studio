@@ -6,16 +6,26 @@ import { ArrowRight, Search, Sparkles, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 import { deleteAiConversationAction } from "@/features/projects/actions";
-import { ToolInput } from "@/features/tools/components/tool-ui";
+import { ToolErrorBanner, ToolInput } from "@/features/tools/components/tool-ui";
 import type { AiConversationRow } from "@/types/database";
+
+interface AiHistoryManagerProps {
+  conversations: AiConversationRow[];
+  totalCount?: number;
+  currentPage?: number;
+  totalPages?: number;
+}
 
 export function AiHistoryManager({
   conversations,
-}: {
-  conversations: AiConversationRow[];
-}) {
+  totalCount,
+  currentPage = 1,
+  totalPages = 1,
+}: AiHistoryManagerProps) {
   const [search, setSearch] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const q = search.trim().toLowerCase();
@@ -52,6 +62,8 @@ export function AiHistoryManager({
         </ButtonLink>
       </div>
 
+      {error && <ToolErrorBanner message={error} />}
+
       {filtered.length === 0 ? (
         <GlassCard variant="default" padding="lg" className="text-center">
           <Sparkles className="mx-auto h-8 w-8 text-[var(--nexora-accent)]" aria-hidden="true" />
@@ -59,7 +71,7 @@ export function AiHistoryManager({
             No saved AI generations yet
           </p>
           <p className="mt-1.5 text-sm text-[var(--nexora-muted)]">
-            AI Studio conversations saved in Phase 4 will appear here with workflow labels and prompts.
+            AI Studio conversations will appear here with workflow labels and prompts.
           </p>
           <div className="mt-5">
             <Link
@@ -96,11 +108,13 @@ export function AiHistoryManager({
                 <button
                   type="button"
                   disabled={isPending}
-                  onClick={() =>
+                  onClick={() => {
+                    setError(null);
                     startTransition(async () => {
-                      await deleteAiConversationAction(item.id);
-                    })
-                  }
+                      const res = await deleteAiConversationAction(item.id);
+                      if (!res.ok) setError(res.error);
+                    });
+                  }}
                   aria-label={`Delete ${item.title}`}
                   className="glass-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--nexora-muted)] hover:text-rose-400 cursor-pointer"
                 >
@@ -111,6 +125,12 @@ export function AiHistoryManager({
           ))}
         </div>
       )}
+
+      <PaginationControls
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+      />
     </div>
   );
 }

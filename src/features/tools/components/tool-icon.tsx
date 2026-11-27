@@ -11,6 +11,7 @@ import {
   PieChart,
   QrCode,
   Receipt,
+  Scale,
   ShieldCheck,
   Tag,
   TrendingUp,
@@ -34,6 +35,7 @@ const TOOL_ICON_MAP: Record<ToolIconKey, LucideIcon> = {
   shieldKey: ShieldCheck,
   badgePercent: BadgePercent,
   tag: Tag,
+  scale: Scale,
 };
 
 export function ToolIcon({

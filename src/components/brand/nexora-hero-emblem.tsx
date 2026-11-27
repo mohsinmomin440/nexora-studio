@@ -22,7 +22,7 @@ export function NexoraHeroEmblem() {
   const rimGrad = `${uid}-rim`;
 
   return (
-    <div className="relative mx-auto flex w-full max-w-[470px] items-center justify-center py-8 sm:py-10">
+    <div className="relative mx-auto flex w-full max-w-[440px] items-center justify-center py-3 sm:py-5">
       {/* Vivid glowing refractive orbs passing behind the frosted glass stack */}
       <div
         aria-hidden="true"
@@ -197,7 +197,7 @@ export function NexoraHeroEmblem() {
           className="glass-pill absolute top-11 right-1 z-20 flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-medium text-[var(--nexora-text)] sm:-right-8"
         >
           <Cpu className="h-3.5 w-3.5 text-[var(--nexora-cyan)]" aria-hidden="true" />
-          <span>15+ Digital Tools</span>
+          <span>16+ Digital Tools</span>
         </motion.div>
 
         <motion.div

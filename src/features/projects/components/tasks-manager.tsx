@@ -5,6 +5,7 @@ import { Calendar, CheckCircle2, Circle, Loader2, Plus, Trash2 } from "lucide-re
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 import {
   createTaskAction,
   deleteTaskAction,
@@ -18,13 +19,21 @@ import {
 } from "@/features/tools/components/tool-ui";
 import type { ProjectRow, TaskRow } from "@/types/database";
 
+interface TasksManagerProps {
+  tasks: TaskRow[];
+  projects?: Array<Pick<ProjectRow, "id" | "title">>;
+  totalCount?: number;
+  currentPage?: number;
+  totalPages?: number;
+}
+
 export function TasksManager({
   tasks,
-  projects,
-}: {
-  tasks: TaskRow[];
-  projects: ProjectRow[];
-}) {
+  projects = [],
+  totalCount,
+  currentPage = 1,
+  totalPages = 1,
+}: TasksManagerProps) {
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
   const [projectId, setProjectId] = useState("");
@@ -191,11 +200,16 @@ export function TasksManager({
                     <button
                       type="button"
                       disabled={isPending}
-                      onClick={() =>
+                      onClick={() => {
+                        setError(null);
                         startTransition(async () => {
-                          await toggleTaskAction(task.id, !task.is_completed);
-                        })
-                      }
+                          const res = await toggleTaskAction(
+                            task.id,
+                            !task.is_completed
+                          );
+                          if (!res.ok) setError(res.error);
+                        });
+                      }}
                       aria-label={
                         task.is_completed
                           ? `Mark "${task.title}" incomplete`
@@ -242,11 +256,13 @@ export function TasksManager({
                   <button
                     type="button"
                     disabled={isPending}
-                    onClick={() =>
+                    onClick={() => {
+                      setError(null);
                       startTransition(async () => {
-                        await deleteTaskAction(task.id);
-                      })
-                    }
+                        const res = await deleteTaskAction(task.id);
+                        if (!res.ok) setError(res.error);
+                      });
+                    }}
                     aria-label={`Delete task ${task.title}`}
                     className="glass-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--nexora-muted)] hover:text-rose-400 cursor-pointer"
                   >
@@ -258,6 +274,12 @@ export function TasksManager({
           })}
         </div>
       )}
+
+      <PaginationControls
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+      />
     </div>
   );
 }

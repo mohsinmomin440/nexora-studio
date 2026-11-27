@@ -6,6 +6,7 @@ import { Navbar } from "@/components/navigation/navbar";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { GlassCard } from "@/components/ui/glass-card";
+import { ScrollProgressBar } from "@/components/ui/motion-primitives";
 import { WorkspaceHub } from "@/features/projects/components/workspace-hub";
 import { getDashboardOverviewData } from "@/features/projects/queries";
 
@@ -31,9 +32,10 @@ async function WorkspaceContent() {
 export default function WorkspacePage() {
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip">
+      <ScrollProgressBar />
       <AmbientBackdrop />
       <Navbar />
-      <main className="flex-1 py-12 sm:py-16">
+      <main className="flex-1 py-8 sm:py-12">
         <Container className="space-y-8">
           <div className="max-w-3xl">
             <Badge variant="cyan">NEXORA Workspace</Badge>

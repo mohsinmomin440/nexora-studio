@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const adminIdSchema = z.number().int().positive();
+
 export const adminToolSchema = z.object({
   slug: z
     .string()

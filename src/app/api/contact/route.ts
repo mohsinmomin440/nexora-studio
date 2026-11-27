@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/utils/rate-limit";
+import { getClientIp, readBoundedJson } from "@/lib/utils/security";
 import { contactSchema } from "@/lib/validations/contact";
 
+const MAX_CONTACT_BODY_BYTES = 16_384;
+
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "local-client";
-  const rate = checkRateLimit(`contact:${ip}`, 5, 60_000);
+  const ip = getClientIp(request);
+  const rate = await checkRateLimit(`contact:${ip}`, 5, 60_000);
 
   if (!rate.allowed) {
     return NextResponse.json(
@@ -20,17 +21,15 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  const jsonResult = await readBoundedJson(request, MAX_CONTACT_BODY_BYTES);
+  if (!jsonResult.ok) {
     return NextResponse.json(
-      { ok: false, message: "Invalid JSON request body." },
-      { status: 400 }
+      { ok: false, message: jsonResult.message },
+      { status: jsonResult.status }
     );
   }
 
-  const parsed = contactSchema.safeParse(body);
+  const parsed = contactSchema.safeParse(jsonResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       {
@@ -73,7 +72,7 @@ export async function POST(request: Request) {
     });
 
     if (error) {
-      console.error("Contact submission insert error:", error.message);
+      console.error("Contact submission insert error:", error.code, error.message);
       return NextResponse.json(
         {
           ok: false,

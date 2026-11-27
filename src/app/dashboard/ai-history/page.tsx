@@ -2,16 +2,23 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { GlassCard } from "@/components/ui/glass-card";
 import { AiHistoryManager } from "@/features/projects/components/ai-history-manager";
-import { getDashboardOverviewData } from "@/features/projects/queries";
+import { getAiHistoryPage } from "@/features/projects/queries";
+import { parsePageParam } from "@/lib/utils/pagination";
 
 export const metadata: Metadata = { title: "AI History" };
 
-async function DashboardAiHistoryContent() {
-  const { aiConversations } = await getDashboardOverviewData();
-  return <AiHistoryManager conversations={aiConversations} />;
+interface PageProps {
+  searchParams: Promise<{ page?: string }>;
 }
 
-export default function DashboardAiHistoryPage() {
+async function DashboardAiHistoryContent({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const page = parsePageParam(params.page);
+  const { aiConversations, totalCount, totalPages, page: currentPage } = await getAiHistoryPage(page);
+  return <AiHistoryManager conversations={aiConversations} totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} />;
+}
+
+export default function DashboardAiHistoryPage({ searchParams }: PageProps) {
   return (
     <Suspense
       fallback={
@@ -20,7 +27,7 @@ export default function DashboardAiHistoryPage() {
         </GlassCard>
       }
     >
-      <DashboardAiHistoryContent />
+      <DashboardAiHistoryContent searchParams={searchParams} />
     </Suspense>
   );
 }

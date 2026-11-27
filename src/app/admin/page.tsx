@@ -8,24 +8,17 @@ async function AdminOverviewContent() {
   const bundle = await getAdminBundle();
   if (!bundle.authorized) return null;
 
-  const totalAiCredits = bundle.users.reduce(
-    (sum, u) => sum + u.ai_credits_used,
-    0
-  );
-  const openFeedback = bundle.feedback.filter((f) => f.status === "new").length;
-  const publishedArticles = bundle.articles.filter((a) => a.published).length;
-
   const metrics = [
-    { label: "Registered Users", value: bundle.users.length, icon: Users },
-    { label: "Database Tools", value: bundle.tools.length, icon: Wrench },
+    { label: "Registered Users", value: bundle.usersTotal, icon: Users },
+    { label: "Database Tools", value: bundle.toolsTotal, icon: Wrench },
     {
       label: "Published Articles",
-      value: `${publishedArticles}/${bundle.articles.length}`,
+      value: `${bundle.publishedArticlesTotal}/${bundle.articlesTotal}`,
       icon: BookOpen,
     },
-    { label: "Open Feedback", value: openFeedback, icon: MessageSquare },
-    { label: "Total AI Requests", value: totalAiCredits, icon: Sparkles },
-    { label: "Subscriptions", value: bundle.subscriptions.length, icon: CreditCard },
+    { label: "Open Feedback", value: bundle.openFeedbackTotal, icon: MessageSquare },
+    { label: "Total AI Requests", value: bundle.totalAiCredits, icon: Sparkles },
+    { label: "Subscriptions", value: bundle.subscriptionsTotal, icon: CreditCard },
   ];
 
   return (

@@ -42,7 +42,7 @@ export function KnowledgeHubClient({
   }, [articles, query, selectedCategory]);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       {!query && selectedCategory === "All" && featuredArticles.length > 0 && (
         <section aria-labelledby="featured-knowledge-heading">
           <div className="mb-5 flex items-center justify-between">

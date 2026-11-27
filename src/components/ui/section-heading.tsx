@@ -24,22 +24,22 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3",
+        "flex flex-col gap-2",
         align === "center"
           ? "mx-auto max-w-2xl items-center text-center"
-          : "max-w-2xl items-start text-left",
+          : "max-w-xl items-start text-left",
         className
       )}
     >
       {eyebrow && <Badge variant={badgeVariant}>{eyebrow}</Badge>}
       <h2
         id={headingId}
-        className="font-display text-3xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-4xl"
+        className="font-display text-2xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-3xl"
       >
         {title}
       </h2>
       {description && (
-        <p className="text-base leading-relaxed text-[var(--nexora-muted)] sm:text-lg">
+        <p className="text-sm leading-relaxed text-[var(--nexora-muted)] sm:text-base">
           {description}
         </p>
       )}

@@ -6,13 +6,15 @@ import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { GlassCard } from "@/components/ui/glass-card";
+import { ScrollProgressBar } from "@/components/ui/motion-primitives";
 
 export default function NotFound() {
   return (
     <div className="relative flex min-h-screen flex-col">
+      <ScrollProgressBar />
       <AmbientBackdrop />
       <Navbar />
-      <main className="flex flex-1 items-center py-20">
+      <main className="flex flex-1 items-center py-14">
         <Container>
           <GlassCard
             variant="strong"

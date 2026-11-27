@@ -18,7 +18,9 @@
 
 @layer base {
   html {
-    scroll-padding-top: 6rem;
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
+    scroll-padding-bottom: 6.5rem;
     background-color: var(--nexora-bg);
     color: var(--nexora-text);
     overflow-x: clip;
@@ -52,6 +54,12 @@
   :focus-visible {
     outline: 2px solid var(--nexora-cyan);
     outline-offset: 2px;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
   }
 }
 
@@ -120,8 +128,54 @@
   }
 }
 
+@keyframes nexora-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -16px, 0) scale(1.03);
+  }
+}
+
+@keyframes nexora-float-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 14px, 0) scale(0.98);
+  }
+}
+
+.animate-nexora-float {
+  animation: nexora-float-slow 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-nexora-float-reverse {
+  animation: nexora-float-reverse 19s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-nexora-float,
+  .animate-nexora-float-reverse {
+    animation: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-panel,
+  .glass-panel-strong,
+  .glass-pill {
+    background: var(--nexora-bg-secondary) !important;
+    border: 2px solid var(--nexora-border-strong) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }
