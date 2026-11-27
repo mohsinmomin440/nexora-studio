@@ -1,0 +1,101 @@
+/* NEXORA Glassmorphism Design Tokens — Dark & Light Modes */
+
+:root {
+  --nexora-bg: #F5F7FC;
+  --nexora-bg-secondary: #FFFFFF;
+
+  /* True frosted acrylic surfaces for light mode */
+  --nexora-bg-glass: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.40) 52%,
+    rgba(232, 240, 255, 0.56) 100%
+  );
+  --nexora-bg-glass-strong: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(255, 255, 255, 0.56) 55%,
+    rgba(236, 243, 255, 0.72) 100%
+  );
+  --nexora-nav-glass: rgba(245, 247, 252, 0.62);
+
+  --nexora-accent: #6857D5;
+  --nexora-accent-hover: #5645C4;
+  --nexora-cyan: #13AFCF;
+  --nexora-electric: #3B82F6;
+  --nexora-text: #172033;
+  --nexora-muted: #657089;
+
+  --nexora-border: rgba(255, 255, 255, 0.86);
+  --nexora-border-outer: rgba(104, 87, 213, 0.14);
+  --nexora-border-strong: rgba(104, 87, 213, 0.36);
+  --nexora-highlight: rgba(255, 255, 255, 0.98);
+  --nexora-glass-sheen: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0) 65%
+  );
+
+  --nexora-shadow-sm: 0 4px 16px -4px rgba(23, 32, 51, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --nexora-shadow-card: 0 18px 46px -14px rgba(34, 46, 86, 0.14),
+    0 0 0 1px rgba(104, 87, 213, 0.08),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 1px 0 0 rgba(255, 255, 255, 0.75);
+  --nexora-shadow-glow: 0 22px 60px -14px rgba(104, 87, 213, 0.28),
+    0 12px 32px -10px rgba(19, 175, 207, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+  --nexora-grid-line: rgba(23, 32, 51, 0.045);
+  color-scheme: light;
+}
+
+.dark {
+  --nexora-bg: #0A1020;
+  --nexora-bg-secondary: #111A2E;
+
+  /* True translucent obsidian frosted glass for dark mode */
+  --nexora-bg-glass: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.105) 0%,
+    rgba(17, 26, 46, 0.42) 48%,
+    rgba(117, 101, 219, 0.10) 100%
+  );
+  --nexora-bg-glass-strong: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.145) 0%,
+    rgba(17, 26, 46, 0.56) 50%,
+    rgba(34, 197, 232, 0.11) 100%
+  );
+  --nexora-nav-glass: rgba(12, 19, 38, 0.56);
+
+  --nexora-accent: #7565DB;
+  --nexora-accent-hover: #8778E6;
+  --nexora-cyan: #22C5E8;
+  --nexora-electric: #38BDF8;
+  --nexora-text: #F2F5FC;
+  --nexora-muted: #A4AEC3;
+
+  --nexora-border: rgba(255, 255, 255, 0.17);
+  --nexora-border-outer: rgba(117, 101, 219, 0.22);
+  --nexora-border-strong: rgba(34, 197, 232, 0.42);
+  --nexora-highlight: rgba(255, 255, 255, 0.32);
+  --nexora-glass-sheen: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.03) 36%,
+    rgba(255, 255, 255, 0) 64%
+  );
+
+  --nexora-shadow-sm: 0 6px 20px -6px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --nexora-shadow-card: 0 24px 56px -16px rgba(2, 6, 18, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12);
+  --nexora-shadow-glow: 0 26px 68px -14px rgba(117, 101, 219, 0.42),
+    0 12px 34px -10px rgba(34, 197, 232, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --nexora-grid-line: rgba(242, 245, 252, 0.04);
+  color-scheme: dark;
+}

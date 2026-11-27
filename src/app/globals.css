@@ -1,26 +1,127 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--nexora-bg);
+  --color-surface: var(--nexora-bg-secondary);
+  --color-foreground: var(--nexora-text);
+  --color-muted: var(--nexora-muted);
+  --color-accent: var(--nexora-accent);
+  --color-cyan-accent: var(--nexora-cyan);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+    background-color: var(--nexora-bg);
+    color: var(--nexora-text);
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--nexora-bg);
+    color: var(--nexora-text);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--nexora-accent) 28%, transparent);
+    color: var(--nexora-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--nexora-cyan);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .glass-panel {
+    background: var(--nexora-bg-glass);
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    border: 1px solid var(--nexora-border);
+    box-shadow: var(--nexora-shadow-card);
+  }
+
+  .glass-panel-strong {
+    background: var(--nexora-bg-glass-strong);
+    backdrop-filter: blur(32px) saturate(195%);
+    -webkit-backdrop-filter: blur(32px) saturate(195%);
+    border: 1px solid var(--nexora-border);
+    box-shadow: var(--nexora-shadow-card);
+  }
+
+  .glass-sheen {
+    background-image: var(--nexora-glass-sheen);
+  }
+
+  .glass-pill {
+    background: var(--nexora-bg-glass);
+    backdrop-filter: blur(18px) saturate(175%);
+    -webkit-backdrop-filter: blur(18px) saturate(175%);
+    border: 1px solid var(--nexora-border);
+    box-shadow: var(--nexora-shadow-sm);
+  }
+
+  .nexora-grid-bg {
+    background-image:
+      linear-gradient(to right, var(--nexora-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--nexora-grid-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .text-gradient-nexora {
+    background-image: linear-gradient(
+      125deg,
+      var(--nexora-text) 0%,
+      var(--nexora-accent) 52%,
+      var(--nexora-cyan) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-gradient-accent {
+    background-image: linear-gradient(
+      115deg,
+      var(--nexora-accent) 0%,
+      var(--nexora-electric) 48%,
+      var(--nexora-cyan) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
