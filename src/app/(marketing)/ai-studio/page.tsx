@@ -44,16 +44,16 @@ async function AiStudioWorkspaceLoader() {
 
 export default function AiStudioPage() {
   return (
-    <div className="py-12 sm:py-16">
-      <Container className="space-y-8">
-        <div className="max-w-3xl">
+    <div className="py-6 sm:py-10">
+      <Container className="space-y-6">
+        <div className="max-w-2xl">
           <Badge variant="accent">NEXORA AI Studio</Badge>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-4xl">
             Creative intelligence,{" "}
             <span className="text-gradient-accent">secured at the server.</span>
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[var(--nexora-muted)] sm:text-lg">
-            Choose from nine purpose-built workflows for writing, planning, summarizing, and product ideation with rate limiting, plan quotas, and history sync.
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--nexora-muted)] sm:text-base">
+            Nine AI workflows for writing, planning, summarizing, and ideation with history sync.
           </p>
         </div>
 

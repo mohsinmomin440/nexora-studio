@@ -62,8 +62,11 @@ export function QrCodeGeneratorTool() {
     }
   }, [text, ecLevel, validationError]);
 
+  const hexColorPattern = /^#[0-9a-fA-F]{6}$/;
+  const safeDarkColor = hexColorPattern.test(darkColor) ? darkColor : "#000000";
+  const safeLightColor = hexColorPattern.test(lightColor) ? lightColor : "#ffffff";
   const svgString = qrMatrix
-    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${qrMatrix.total} ${qrMatrix.total}" width="320" height="320" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="${lightColor}"/><g transform="translate(${qrMatrix.margin}, ${qrMatrix.margin})"><path d="${qrMatrix.pathData}" fill="${darkColor}"/></g></svg>`
+    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${qrMatrix.total} ${qrMatrix.total}" width="320" height="320" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="${safeLightColor}"/><g transform="translate(${qrMatrix.margin}, ${qrMatrix.margin})"><path d="${qrMatrix.pathData}" fill="${safeDarkColor}"/></g></svg>`
     : "";
 
   const handleDownloadPng = async () => {
@@ -240,9 +243,10 @@ function generateCryptoPassword(config: PasswordConfig): string {
   const pool = buildPool(config);
   if (!pool || typeof window === "undefined" || !window.crypto) return "";
 
-  const length = Math.min(64, Math.max(8, config.length));
+  const rawLength = Number.isFinite(config.length) ? config.length : 8;
+  const length = Math.min(64, Math.max(8, Math.round(rawLength)));
   const result: string[] = [];
-  const maxValid = Math.floor(0xffffffff / pool.length) * pool.length;
+  const maxValid = 0x100000000 - (0x100000000 % pool.length);
   const buf = new Uint32Array(1);
 
   while (result.length < length) {
@@ -271,8 +275,10 @@ export function PasswordGeneratorTool() {
     return () => clearTimeout(timer);
   }, [config]);
 
+  const rawLength = Number.isFinite(config.length) ? config.length : 8;
+  const clampedLength = Math.min(64, Math.max(8, Math.round(rawLength)));
   const entropyBits =
-    pool.length > 0 ? Math.round(config.length * Math.log2(pool.length)) : 0;
+    pool.length > 0 ? Math.round(clampedLength * Math.log2(pool.length)) : 0;
 
   const strengthLabel =
     entropyBits >= 90

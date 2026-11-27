@@ -5,27 +5,53 @@ import {
 } from "@/features/ai/server-provider";
 import { getAiWorkflowById, PLAN_AI_LIMITS } from "@/features/ai/workflows";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import { formatSafeDatabaseError } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
-import { checkRateLimit } from "@/lib/utils/rate-limit";
-import { aiGenerateSchema } from "@/lib/validations/ai";
+import {
+  acquireConcurrencyLock,
+  checkRateLimit,
+  releaseConcurrencyLock,
+} from "@/lib/utils/rate-limit";
+import { readBoundedJson } from "@/lib/utils/security";
+import {
+  aiGenerateSchema,
+  MAX_AI_PROMPT_LENGTH,
+} from "@/lib/validations/ai";
+
+const MAX_AI_BODY_BYTES = 32_768;
 
 export async function POST(request: Request) {
-  let rawBody: unknown;
-  try {
-    rawBody = await request.json();
-  } catch {
+  const jsonResult = await readBoundedJson(request, MAX_AI_BODY_BYTES);
+  if (!jsonResult.ok) {
     return NextResponse.json(
-      { ok: false, message: "Invalid JSON request body." },
-      { status: 400 }
+      { ok: false, message: jsonResult.message },
+      { status: jsonResult.status }
     );
   }
 
-  const parsed = aiGenerateSchema.safeParse(rawBody);
+  const parsed = aiGenerateSchema.safeParse(jsonResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       {
         ok: false,
         message: parsed.error.issues[0]?.message ?? "Invalid AI request.",
+      },
+      { status: 400 }
+    );
+  }
+
+  // Sanitize prompt while preserving newlines/tabs; strip unsafe control characters
+  const sanitizedPrompt = parsed.data.prompt
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+    .trim()
+    .slice(0, MAX_AI_PROMPT_LENGTH);
+
+  if (sanitizedPrompt.length < 5) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "Prompt must contain at least 5 valid characters.",
       },
       { status: 400 }
     );
@@ -59,33 +85,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const rate = checkRateLimit(`ai:${user.id}`, 10, 60_000);
+  const rate = await checkRateLimit(`ai:${user.id}`, 10, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       {
         ok: false,
         message: `Rate limit reached. Try again in ${rate.retryAfterSeconds}s.`,
-      },
-      { status: 429 }
-    );
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("plan, ai_credits_used")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  const plan = profile?.plan ?? "free";
-  const used = profile?.ai_credits_used ?? 0;
-  const limit = PLAN_AI_LIMITS[plan] ?? 15;
-
-  if (used >= limit) {
-    return NextResponse.json(
-      {
-        ok: false,
-        quotaExceeded: true,
-        message: `Monthly AI limit reached (${used}/${limit} on ${plan.toUpperCase()} plan).`,
       },
       { status: 429 }
     );
@@ -112,20 +117,55 @@ export async function POST(request: Request) {
     );
   }
 
+  // Serialize per-user requests so concurrent bursts cannot bypass monthly quota
+  const lockKey = `ai:${user.id}`;
+  const lockAcquired = await acquireConcurrencyLock(lockKey, 35);
+  if (!lockAcquired) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message:
+          "An AI request is already running for your account. Please wait a moment and try again.",
+      },
+      { status: 429 }
+    );
+  }
+
   try {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("plan, ai_credits_used")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const plan = profile?.plan ?? "free";
+    const used = profile?.ai_credits_used ?? 0;
+    const limit = PLAN_AI_LIMITS[plan] ?? 15;
+
+    if (used >= limit) {
+      return NextResponse.json(
+        {
+          ok: false,
+          quotaExceeded: true,
+          message: `Monthly AI limit reached (${used}/${limit} on ${plan.toUpperCase()} plan).`,
+        },
+        { status: 429 }
+      );
+    }
+
     const completion = await generateAiCompletion({
       systemInstruction: workflow.systemInstruction,
-      prompt: parsed.data.prompt,
+      prompt: sanitizedPrompt,
       tone: parsed.data.tone,
     });
 
-    const title = `${workflow.shortLabel}: ${parsed.data.prompt.slice(0, 60)}`;
+    const title = `${workflow.shortLabel}: ${sanitizedPrompt.slice(0, 60)}`;
     const { data: rpcData, error: rpcError } = await supabase.rpc(
       "consume_ai_credit",
       {
         p_workflow_id: workflow.id,
         p_title: title,
-        p_prompt: parsed.data.prompt,
+        p_prompt: sanitizedPrompt,
         p_response: completion.text,
         p_tokens: completion.tokensUsed,
         p_save: parsed.data.saveToHistory,
@@ -133,9 +173,19 @@ export async function POST(request: Request) {
     );
 
     if (rpcError) {
+      const isQuotaError =
+        rpcError.code === "P0001" ||
+        rpcError.message.toLowerCase().includes("usage limit");
       return NextResponse.json(
-        { ok: false, message: rpcError.message },
-        { status: 400 }
+        {
+          ok: false,
+          quotaExceeded: isQuotaError,
+          message: formatSafeDatabaseError(
+            rpcError,
+            "Unable to record AI generation."
+          ),
+        },
+        { status: isQuotaError ? 429 : 400 }
       );
     }
 
@@ -156,5 +206,7 @@ export async function POST(request: Request) {
       },
       { status: 502 }
     );
+  } finally {
+    await releaseConcurrencyLock(lockKey);
   }
 }

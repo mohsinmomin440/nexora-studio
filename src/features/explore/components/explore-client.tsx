@@ -75,7 +75,7 @@ const ARTICLE_CATEGORY_MAPPING: Record<ExploreCategory, string[]> = {
 const FEATURED_EXPERIENCES = [
   {
     title: "Digital Tools Directory",
-    badge: "Live · 15 Tools",
+    badge: "Live · 16 Tools",
     description:
       "Instant math, finance, productivity, technology, and business utilities ready without sign-in.",
     href: "/tools",
@@ -170,7 +170,7 @@ export function ExploreClient({
   }, [articles, query, selectedCategory]);
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-8">
       <GlassCard variant="strong" padding="md">
         <div className="flex flex-col gap-4">
           <div className="relative">

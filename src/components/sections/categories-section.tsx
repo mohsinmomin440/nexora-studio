@@ -15,7 +15,6 @@ import {
 import { Container } from "@/components/ui/container";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Reveal } from "@/components/ui/motion-primitives";
-import { SectionHeading } from "@/components/ui/section-heading";
 import { EXPLORE_CATEGORIES_PREVIEW } from "@/lib/constants/homepage-data";
 import type { ExploreCategoryPreview } from "@/types/navigation";
 
@@ -39,46 +38,48 @@ const ACCENT_STYLES: Record<ExploreCategoryPreview["accent"], string> = {
 
 export function CategoriesSection() {
   return (
-    <section aria-labelledby="categories-heading" className="py-16 sm:py-24">
+    <section aria-labelledby="categories-heading" className="py-4 sm:py-6">
       <Container>
-        <SectionHeading
-          headingId="categories-heading"
-          eyebrow="Explore Categories"
-          badgeVariant="cyan"
-          title="Nine curated domains across the ecosystem"
-          description="Discover specialized tools, workflows, and knowledge guides organized by discipline."
-        />
+        <div className="mb-4 flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-[var(--nexora-cyan)] uppercase">
+              Explore Domains
+            </p>
+            <h2
+              id="categories-heading"
+              className="mt-1 font-display text-xl font-bold text-[var(--nexora-text)] sm:text-2xl"
+            >
+              Nine curated categories across NEXORA
+            </h2>
+          </div>
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--nexora-cyan)] hover:underline"
+          >
+            Browse directory
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
           {EXPLORE_CATEGORIES_PREVIEW.map((category, index) => {
             const Icon = CATEGORY_ICONS[category.iconKey];
 
             return (
-              <Reveal key={category.id} delay={index * 0.03}>
+              <Reveal key={category.id} delay={index * 0.02}>
                 <Link
                   href={`/explore?category=${encodeURIComponent(category.name)}`}
                   className="group block h-full"
                 >
-                  <GlassCard variant="interactive" className="flex h-full items-start gap-4">
+                  <GlassCard variant="interactive" padding="sm" className="flex items-center gap-2.5 p-2.5 sm:p-3">
                     <div
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${ACCENT_STYLES[category.accent]}`}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${ACCENT_STYLES[category.accent]}`}
                     >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                      <Icon className="h-4 w-4" aria-hidden="true" />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display text-base font-semibold text-[var(--nexora-text)]">
-                          {category.name}
-                        </h3>
-                        <ArrowUpRight
-                          className="h-4 w-4 shrink-0 text-[var(--nexora-muted)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--nexora-cyan)]"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--nexora-muted)]">
-                        {category.description}
-                      </p>
-                    </div>
+                    <h3 className="truncate font-display text-xs font-semibold text-[var(--nexora-text)] sm:text-sm">
+                      {category.name}
+                    </h3>
                   </GlassCard>
                 </Link>
               </Reveal>

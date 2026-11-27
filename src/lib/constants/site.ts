@@ -1,14 +1,28 @@
 import type { FooterColumn, NavItem } from "@/types/navigation";
 
+function resolveSiteUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (!raw) return "http://localhost:3000";
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.origin;
+    }
+  } catch {
+    // Fall back when NEXT_PUBLIC_APP_URL is malformed
+  }
+  return "http://localhost:3000";
+}
+
 export const SITE_CONFIG = {
   name: "NEXORA",
   tagline: "Beyond Ideas. Beyond Limits.",
   heroHeading: "Ideas deserve a bigger universe.",
   heroSubtitle:
-    "One digital space to discover powerful tools, explore fresh perspectives and turn imagination into something real.",
+    "Precision digital tools, AI workflows, and a focused workspace—in one clean space.",
   description:
-    "NEXORA is a next-generation digital ecosystem combining precision tools, AI-powered creative workflows, personal productivity, and modern technology insights.",
-  url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+    "Precision digital tools, AI Studio workflows, and structured workspaces in one fast platform.",
+  url: resolveSiteUrl(),
 } as const;
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
@@ -24,29 +38,29 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Ecosystem",
     links: [
-      { label: "Explore NEXORA", href: "/explore" },
+      { label: "Explore", href: "/explore" },
       { label: "Tools Directory", href: "/tools" },
       { label: "AI Studio", href: "/ai-studio" },
-      { label: "Innovation Labs", href: "/labs" },
-      { label: "Knowledge Hub", href: "/knowledge" },
+      { label: "Labs", href: "/labs" },
+      { label: "Knowledge", href: "/knowledge" },
     ],
   },
   {
     title: "Workspace",
     links: [
-      { label: "Personal Workspace", href: "/workspace" },
-      { label: "User Dashboard", href: "/dashboard" },
+      { label: "Workspace", href: "/workspace" },
+      { label: "Dashboard", href: "/dashboard" },
       { label: "Projects", href: "/projects" },
-      { label: "Pricing Plans", href: "/pricing" },
+      { label: "Pricing", href: "/pricing" },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "About NEXORA", href: "/about" },
-      { label: "Contact & Feedback", href: "/contact" },
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
       { label: "Sign In", href: "/login" },
-      { label: "Create Account", href: "/register" },
+      { label: "Get Started", href: "/register" },
     ],
   },
 ];

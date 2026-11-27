@@ -17,14 +17,13 @@ async function AuthenticatedDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, profile, notifications } = await getDashboardOverviewData();
-  const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const { user, profile, unreadNotificationsCount } = await getDashboardOverviewData();
 
   return (
     <DashboardShell
       userEmail={user.email}
       profile={profile}
-      unreadCount={unreadCount}
+      unreadCount={unreadNotificationsCount}
     >
       {children}
     </DashboardShell>

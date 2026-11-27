@@ -18,16 +18,16 @@ export default function ExplorePage() {
   const articles = getAllArticles();
 
   return (
-    <div className="py-12 sm:py-16">
+    <div className="py-6 sm:py-10">
       <Container>
-        <div className="mb-10 max-w-3xl">
+        <div className="mb-6 max-w-2xl">
           <Badge variant="cyan">NEXORA Explore</Badge>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-5xl">
-            Navigate the entire{" "}
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-4xl">
+            Navigate the{" "}
             <span className="text-gradient-accent">NEXORA universe.</span>
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[var(--nexora-muted)] sm:text-lg">
-            Search across functional tools, knowledge guides, domain categories, and platform capabilities from one unified discovery hub.
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--nexora-muted)] sm:text-base">
+            Search tools, knowledge guides, and ecosystem categories in one place.
           </p>
         </div>
 

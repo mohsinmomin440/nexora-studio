@@ -25,28 +25,32 @@ async function DashboardOverviewContent() {
     notes,
     savedTools,
     aiConversations,
+    projectsTotal,
+    projectsActive,
+    tasksTotal,
+    tasksCompleted,
   } = await getDashboardOverviewData();
 
   const displayName =
     profile?.full_name?.trim() || user.email.split("@")[0] || "Builder";
   const openTasks = tasks.filter((t) => !t.is_completed);
-  const completedTasks = tasks.filter((t) => t.is_completed);
   const upcomingDeadlines = openTasks
     .filter((t) => Boolean(t.due_date))
     .slice(0, 5);
+  const openTasksTotal = Math.max(0, tasksTotal - tasksCompleted);
 
   const stats = [
     {
       label: "Total Projects",
-      value: String(projects.length),
-      sub: `${projects.filter((p) => p.status === "active").length} active`,
+      value: String(projectsTotal),
+      sub: `${projectsActive} active`,
       icon: FolderKanban,
       accent: "text-[var(--nexora-accent)]",
     },
     {
       label: "Tasks Progress",
-      value: `${completedTasks.length}/${tasks.length}`,
-      sub: `${openTasks.length} remaining`,
+      value: `${tasksCompleted}/${tasksTotal}`,
+      sub: `${openTasksTotal} remaining`,
       icon: CheckSquare,
       accent: "text-[var(--nexora-cyan)]",
     },

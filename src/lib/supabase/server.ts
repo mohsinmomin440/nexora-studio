@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import type { Database, ProfileRow } from "@/types/database";
 
@@ -41,26 +41,32 @@ export async function getAuthenticatedContext(): Promise<{
     return { user: null, profile: null };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
 
-  if (error || !user) {
+    if (error || !user) {
+      return { user: null, profile: null };
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    return {
+      user: { id: user.id, email: user.email ?? "" },
+      profile: profile ?? null,
+    };
+  } catch (err) {
+    unstable_rethrow(err);
+    console.error("[auth] Failed to resolve authenticated context:", err);
     return { user: null, profile: null };
   }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  return {
-    user: { id: user.id, email: user.email ?? "" },
-    profile: profile ?? null,
-  };
 }
 
 export async function requireAuthenticatedContext(redirectPath = "/dashboard") {

@@ -20,7 +20,8 @@ export type ToolIconKey =
   | "qrCode"
   | "shieldKey"
   | "badgePercent"
-  | "tag";
+  | "tag"
+  | "scale";
 
 export interface ToolDefinition {
   slug: string;

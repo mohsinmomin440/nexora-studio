@@ -5,6 +5,7 @@ import { Calendar, FolderKanban, Loader2, Pencil, Plus, Trash2 } from "lucide-re
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 import {
   createProjectAction,
   deleteProjectAction,
@@ -19,7 +20,19 @@ import {
 } from "@/features/tools/components/tool-ui";
 import type { ProjectRow } from "@/types/database";
 
-export function ProjectsManager({ projects }: { projects: ProjectRow[] }) {
+interface ProjectsManagerProps {
+  projects: ProjectRow[];
+  totalCount?: number;
+  currentPage?: number;
+  totalPages?: number;
+}
+
+export function ProjectsManager({
+  projects,
+  totalCount,
+  currentPage = 1,
+  totalPages = 1,
+}: ProjectsManagerProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<"idea" | "active" | "paused" | "completed">("active");
@@ -228,78 +241,89 @@ export function ProjectsManager({ projects }: { projects: ProjectRow[] }) {
           </GlassCard>
         ) : (
           <div className="space-y-3">
-            {visibleProjects.map((project) => (
-              <GlassCard key={project.id} variant="interactive">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="cyan" className="capitalize">
-                        {project.status}
-                      </Badge>
-                      <Badge variant="default" className="capitalize">
-                        {project.priority} priority
-                      </Badge>
-                      {project.due_date && (
-                        <span className="inline-flex items-center gap-1 text-xs text-[var(--nexora-muted)]">
-                          <Calendar className="h-3 w-3" aria-hidden="true" />
-                          {project.due_date}
-                        </span>
+            {visibleProjects.map((project) => {
+              const clampedProgress = Math.min(100, Math.max(0, project.progress));
+              return (
+                <GlassCard key={project.id} variant="interactive">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="cyan" className="capitalize">
+                          {project.status}
+                        </Badge>
+                        <Badge variant="default" className="capitalize">
+                          {project.priority} priority
+                        </Badge>
+                        {project.due_date && (
+                          <span className="inline-flex items-center gap-1 text-xs text-[var(--nexora-muted)]">
+                            <Calendar className="h-3 w-3" aria-hidden="true" />
+                            {project.due_date}
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="mt-3 font-display text-lg font-semibold text-[var(--nexora-text)]">
+                        {project.title}
+                      </h3>
+                      {project.description && (
+                        <p className="mt-1 text-sm text-[var(--nexora-muted)]">
+                          {project.description}
+                        </p>
                       )}
-                    </div>
 
-                    <h3 className="mt-3 font-display text-lg font-semibold text-[var(--nexora-text)]">
-                      {project.title}
-                    </h3>
-                    {project.description && (
-                      <p className="mt-1 text-sm text-[var(--nexora-muted)]">
-                        {project.description}
-                      </p>
-                    )}
-
-                    <div className="mt-4 space-y-1">
-                      <div className="flex justify-between text-xs text-[var(--nexora-muted)]">
-                        <span>Progress</span>
-                        <span className="font-mono text-[var(--nexora-cyan)]">
-                          {project.progress}%
-                        </span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-white/15">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-[var(--nexora-accent)] to-[var(--nexora-cyan)]"
-                          style={{ width: `${project.progress}%` }}
-                        />
+                      <div className="mt-4 space-y-1">
+                        <div className="flex justify-between text-xs text-[var(--nexora-muted)]">
+                          <span>Progress</span>
+                          <span className="font-mono text-[var(--nexora-cyan)]">
+                            {clampedProgress}%
+                          </span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-white/15">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[var(--nexora-accent)] to-[var(--nexora-cyan)]"
+                            style={{ width: `${clampedProgress}%` }}
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex shrink-0 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleEdit(project)}
-                      aria-label={`Edit ${project.title}`}
-                      className="glass-pill inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--nexora-muted)] hover:text-[var(--nexora-cyan)] cursor-pointer"
-                    >
-                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() =>
-                        startTransition(async () => {
-                          await deleteProjectAction(project.id);
-                        })
-                      }
-                      aria-label={`Delete ${project.title}`}
-                      className="glass-pill inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--nexora-muted)] hover:text-rose-400 cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                    <div className="flex shrink-0 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(project)}
+                        aria-label={`Edit ${project.title}`}
+                        className="glass-pill inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--nexora-muted)] hover:text-[var(--nexora-cyan)] cursor-pointer"
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => {
+                          setError(null);
+                          startTransition(async () => {
+                            const res = await deleteProjectAction(project.id);
+                            if (!res.ok) setError(res.error);
+                          });
+                        }}
+                        aria-label={`Delete ${project.title}`}
+                        className="glass-pill inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--nexora-muted)] hover:text-rose-400 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </GlassCard>
-            ))}
+                </GlassCard>
+              );
+            })}
           </div>
         )}
+
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+        />
       </div>
     </div>
   );

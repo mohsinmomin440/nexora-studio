@@ -1,9 +1,12 @@
+"use client";
+
 import * as React from "react";
 import { cn } from "@/lib/utils/cn";
 
 interface GlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: "default" | "strong" | "interactive";
   padding?: "none" | "sm" | "md" | "lg";
+  "aria-labelledby"?: string;
 }
 
 const PADDING_MAP = {
@@ -22,6 +25,7 @@ export function GlassCard({
   padding = "md",
   className,
   children,
+  "aria-labelledby": ariaLabelledBy,
   ...props
 }: GlassCardProps) {
   const baseStyle =
@@ -29,7 +33,7 @@ export function GlassCard({
 
   const interactiveStyle =
     variant === "interactive"
-      ? "transition-all duration-300 hover:-translate-y-1 hover:border-[var(--nexora-border-strong)] hover:shadow-[var(--nexora-shadow-glow)]"
+      ? "transition-all duration-300 hover:-translate-y-1 hover:border-[var(--nexora-border-strong)] hover:shadow-[var(--nexora-shadow-glow)] motion-reduce:hover:translate-y-0"
       : "";
 
   return (
@@ -41,6 +45,8 @@ export function GlassCard({
         PADDING_MAP[padding],
         className
       )}
+      role={ariaLabelledBy ? "region" : undefined}
+      aria-labelledby={ariaLabelledBy}
       {...props}
     >
       {/* Diagonal glass sheen refraction */}

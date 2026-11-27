@@ -1,34 +1,59 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Bookmark, BookmarkCheck, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 import { toggleSavedToolAction } from "@/features/projects/actions";
 import { ToolIcon } from "@/features/tools/components/tool-icon";
+import { ToolErrorBanner } from "@/features/tools/components/tool-ui";
 import type { ToolDefinition } from "@/features/tools/types";
 import type { SavedToolRow } from "@/types/database";
+
+interface SavedToolsManagerProps {
+  savedTools: SavedToolRow[];
+  allTools: ToolDefinition[];
+  totalCount?: number;
+  currentPage?: number;
+  totalPages?: number;
+}
 
 export function SavedToolsManager({
   savedTools,
   allTools,
-}: {
-  savedTools: SavedToolRow[];
-  allTools: ToolDefinition[];
-}) {
+  totalCount,
+  currentPage = 1,
+  totalPages = 1,
+}: SavedToolsManagerProps) {
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const savedSet = new Set(savedTools.map((t) => t.tool_slug));
+
+  const handleToggle = (payload: {
+    toolSlug: string;
+    toolName: string;
+    category: string;
+  }) => {
+    setError(null);
+    startTransition(async () => {
+      const res = await toggleSavedToolAction(payload);
+      if (!res.ok) setError(res.error);
+    });
+  };
 
   return (
     <div className="space-y-8">
+      {error && <ToolErrorBanner message={error} />}
+
       <section aria-labelledby="bookmarked-tools-heading" className="space-y-4">
         <h2
           id="bookmarked-tools-heading"
           className="font-display text-lg font-semibold text-[var(--nexora-text)]"
         >
-          Your Saved Tools ({savedTools.length})
+          Your Saved Tools ({totalCount ?? savedTools.length})
         </h2>
 
         {savedTools.length === 0 ? (
@@ -52,12 +77,10 @@ export function SavedToolsManager({
                       type="button"
                       disabled={isPending}
                       onClick={() =>
-                        startTransition(async () => {
-                          await toggleSavedToolAction({
-                            toolSlug: saved.tool_slug,
-                            toolName: saved.tool_name,
-                            category: saved.category,
-                          });
+                        handleToggle({
+                          toolSlug: saved.tool_slug,
+                          toolName: saved.tool_name,
+                          category: saved.category,
                         })
                       }
                       aria-label={`Remove ${saved.tool_name}`}
@@ -115,12 +138,10 @@ export function SavedToolsManager({
                     size="sm"
                     disabled={isPending}
                     onClick={() =>
-                      startTransition(async () => {
-                        await toggleSavedToolAction({
-                          toolSlug: tool.slug,
-                          toolName: tool.name,
-                          category: tool.category,
-                        });
+                      handleToggle({
+                        toolSlug: tool.slug,
+                        toolName: tool.name,
+                        category: tool.category,
                       })
                     }
                   >
@@ -137,6 +158,12 @@ export function SavedToolsManager({
           })}
         </div>
       </section>
+
+      <PaginationControls
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+      />
     </div>
   );
 }

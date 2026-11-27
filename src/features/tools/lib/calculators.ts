@@ -603,3 +603,162 @@ export function calculatePricing(
     },
   };
 }
+
+export type BmiUnitSystem = "metric" | "imperial";
+
+export type BmiCategory =
+  | "Underweight"
+  | "Normal Weight"
+  | "Overweight"
+  | "Obesity Class I"
+  | "Obesity Class II"
+  | "Obesity Class III";
+
+export interface BmiResult {
+  bmi: number;
+  category: BmiCategory;
+  categoryAccent: "amber" | "cyan" | "orange" | "rose";
+  bmiPrime: number;
+  ponderalIndex: number;
+  healthyWeightMinKg: number;
+  healthyWeightMaxKg: number;
+  healthyWeightMinLbs: number;
+  healthyWeightMaxLbs: number;
+  weightKg: number;
+  heightCm: number;
+  deltaToHealthyKg: number;
+  deltaToHealthyLbs: number;
+}
+
+const LB_TO_KG = 0.45359237;
+const IN_TO_CM = 2.54;
+
+export function calculateBmi(params: {
+  unitSystem: BmiUnitSystem;
+  weightKg?: number;
+  heightCm?: number;
+  weightLbs?: number;
+  heightFeet?: number;
+  heightInches?: number;
+}): { ok: true; data: BmiResult } | { ok: false; error: string } {
+  let effectiveWeightKg: number;
+  let effectiveHeightCm: number;
+  let bmi: number;
+
+  if (params.unitSystem === "metric") {
+    const weightKg = params.weightKg ?? Number.NaN;
+    const heightCm = params.heightCm ?? Number.NaN;
+
+    if (!Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 700) {
+      return {
+        ok: false,
+        error: "Weight must be greater than 0 and up to 700 kg.",
+      };
+    }
+    if (!Number.isFinite(heightCm) || heightCm < 40 || heightCm > 300) {
+      return {
+        ok: false,
+        error: "Height must be between 40 and 300 cm.",
+      };
+    }
+
+    effectiveWeightKg = weightKg;
+    effectiveHeightCm = heightCm;
+    const heightMeters = heightCm / 100;
+    bmi = effectiveWeightKg / (heightMeters * heightMeters);
+  } else {
+    const weightLbs = params.weightLbs ?? Number.NaN;
+    const heightFeet = params.heightFeet ?? Number.NaN;
+    const heightInches = params.heightInches ?? Number.NaN;
+
+    if (!Number.isFinite(weightLbs) || weightLbs <= 0 || weightLbs > 1500) {
+      return {
+        ok: false,
+        error: "Weight must be greater than 0 and up to 1,500 lbs.",
+      };
+    }
+    if (!Number.isFinite(heightFeet) || heightFeet < 1 || heightFeet > 9) {
+      return {
+        ok: false,
+        error: "Height feet must be between 1 and 9 ft.",
+      };
+    }
+    if (!Number.isFinite(heightInches) || heightInches < 0 || heightInches >= 12) {
+      return {
+        ok: false,
+        error: "Height inches must be between 0 and 11.9.",
+      };
+    }
+
+    const totalInches = heightFeet * 12 + heightInches;
+    if (totalInches < 16 || totalInches > 118) {
+      return {
+        ok: false,
+        error: "Total height must be between 16 and 118 inches.",
+      };
+    }
+
+    effectiveWeightKg = weightLbs * LB_TO_KG;
+    effectiveHeightCm = totalInches * IN_TO_CM;
+    bmi = (weightLbs / (totalInches * totalInches)) * 703;
+  }
+
+  let category: BmiCategory;
+  let categoryAccent: BmiResult["categoryAccent"];
+
+  if (bmi < 18.5) {
+    category = "Underweight";
+    categoryAccent = "amber";
+  } else if (bmi < 25) {
+    category = "Normal Weight";
+    categoryAccent = "cyan";
+  } else if (bmi < 30) {
+    category = "Overweight";
+    categoryAccent = "orange";
+  } else if (bmi < 35) {
+    category = "Obesity Class I";
+    categoryAccent = "rose";
+  } else if (bmi < 40) {
+    category = "Obesity Class II";
+    categoryAccent = "rose";
+  } else {
+    category = "Obesity Class III";
+    categoryAccent = "rose";
+  }
+
+  const heightMeters = effectiveHeightCm / 100;
+  const healthyWeightMinKg = 18.5 * heightMeters * heightMeters;
+  const healthyWeightMaxKg = 24.9 * heightMeters * heightMeters;
+  const healthyWeightMinLbs = healthyWeightMinKg / LB_TO_KG;
+  const healthyWeightMaxLbs = healthyWeightMaxKg / LB_TO_KG;
+
+  let deltaToHealthyKg = 0;
+  if (effectiveWeightKg < healthyWeightMinKg) {
+    deltaToHealthyKg = healthyWeightMinKg - effectiveWeightKg;
+  } else if (effectiveWeightKg > healthyWeightMaxKg) {
+    deltaToHealthyKg = healthyWeightMaxKg - effectiveWeightKg;
+  }
+
+  const deltaToHealthyLbs = deltaToHealthyKg / LB_TO_KG;
+  const bmiPrime = bmi / 25;
+  const ponderalIndex = effectiveWeightKg / Math.pow(heightMeters, 3);
+
+  return {
+    ok: true,
+    data: {
+      bmi,
+      category,
+      categoryAccent,
+      bmiPrime,
+      ponderalIndex,
+      healthyWeightMinKg,
+      healthyWeightMaxKg,
+      healthyWeightMinLbs,
+      healthyWeightMaxLbs,
+      weightKg: effectiveWeightKg,
+      heightCm: effectiveHeightCm,
+      deltaToHealthyKg,
+      deltaToHealthyLbs,
+    },
+  };
+}

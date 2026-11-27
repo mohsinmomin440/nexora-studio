@@ -2,16 +2,31 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { GlassCard } from "@/components/ui/glass-card";
 import { NotesManager } from "@/features/projects/components/notes-manager";
-import { getDashboardOverviewData } from "@/features/projects/queries";
+import { getNotesPage } from "@/features/projects/queries";
+import { parsePageParam } from "@/lib/utils/pagination";
 
 export const metadata: Metadata = { title: "Notes" };
 
-async function DashboardNotesContent() {
-  const { notes, projects } = await getDashboardOverviewData();
-  return <NotesManager notes={notes} projects={projects} />;
+interface PageProps {
+  searchParams: Promise<{ page?: string }>;
 }
 
-export default function DashboardNotesPage() {
+async function DashboardNotesContent({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const page = parsePageParam(params.page);
+  const { notes, projects, totalCount, totalPages, page: currentPage } = await getNotesPage(page);
+  return (
+    <NotesManager
+      notes={notes}
+      projects={projects}
+      totalCount={totalCount}
+      currentPage={currentPage}
+      totalPages={totalPages}
+    />
+  );
+}
+
+export default function DashboardNotesPage({ searchParams }: PageProps) {
   return (
     <Suspense
       fallback={
@@ -20,7 +35,7 @@ export default function DashboardNotesPage() {
         </GlassCard>
       }
     >
-      <DashboardNotesContent />
+      <DashboardNotesContent searchParams={searchParams} />
     </Suspense>
   );
 }

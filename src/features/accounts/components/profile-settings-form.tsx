@@ -33,12 +33,20 @@ export function ProfileSettingsForm({
   const [status, setStatus] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
+const AVATAR_MIME_TO_EXT: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
+
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     setStatus(null);
 
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+    const ext = AVATAR_MIME_TO_EXT[file.type];
+    if (!ext) {
       setStatus({ type: "err", msg: "Avatar must be PNG, JPEG, or WebP." });
       return;
     }
@@ -51,7 +59,6 @@ export function ProfileSettingsForm({
     setUploading(true);
     try {
       const supabase = createClient();
-      const ext = file.name.split(".").pop() || "png";
       const filePath = `${userId}/avatar-${Date.now()}.${ext}`;
 
       const { error: uploadError } = await supabase.storage

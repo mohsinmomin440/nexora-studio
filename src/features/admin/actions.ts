@@ -1,16 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { formatSafeDatabaseError } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import {
   adminArticleSchema,
   adminFeedbackStatusSchema,
+  adminIdSchema,
   adminSubscriptionUpdateSchema,
   adminToolSchema,
   adminUserUpdateSchema,
 } from "@/lib/validations/admin";
 
 type AdminResult = { ok: true; message?: string } | { ok: false; error: string };
+
+const booleanSchema = z.boolean();
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -51,7 +56,10 @@ function revalidateAdminPaths() {
 export async function adminUpdateUserAction(input: unknown): Promise<AdminResult> {
   const parsed = adminUserUpdateSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid user input." };
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid user input.",
+    };
   }
 
   try {
@@ -61,7 +69,12 @@ export async function adminUpdateUserAction(input: unknown): Promise<AdminResult
       p_role: parsed.data.role,
       p_plan: parsed.data.plan,
     });
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      return {
+        ok: false,
+        error: formatSafeDatabaseError(error, "Failed to update user."),
+      };
+    }
     revalidateAdminPaths();
     return { ok: true, message: "User account updated." };
   } catch (err) {
@@ -76,9 +89,16 @@ export async function adminUpsertToolAction(
   id: number | null,
   input: unknown
 ): Promise<AdminResult> {
+  if (id !== null && !adminIdSchema.safeParse(id).success) {
+    return { ok: false, error: "Invalid tool ID." };
+  }
+
   const parsed = adminToolSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid tool data." };
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid tool data.",
+    };
   }
 
   try {
@@ -97,7 +117,12 @@ export async function adminUpsertToolAction(
       ? await supabase.from("tools").update(payload).eq("id", id)
       : await supabase.from("tools").insert(payload);
 
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      return {
+        ok: false,
+        error: formatSafeDatabaseError(error, "Failed to save tool."),
+      };
+    }
     revalidateAdminPaths();
     return { ok: true, message: id ? "Tool updated." : "Tool added." };
   } catch (err) {
@@ -109,10 +134,23 @@ export async function adminUpsertToolAction(
 }
 
 export async function adminDeleteToolAction(id: number): Promise<AdminResult> {
+  const parsedId = adminIdSchema.safeParse(id);
+  if (!parsedId.success) {
+    return { ok: false, error: "Invalid tool ID." };
+  }
+
   try {
     const { supabase } = await requireAdmin();
-    const { error } = await supabase.from("tools").delete().eq("id", id);
-    if (error) return { ok: false, error: error.message };
+    const { error } = await supabase
+      .from("tools")
+      .delete()
+      .eq("id", parsedId.data);
+    if (error) {
+      return {
+        ok: false,
+        error: formatSafeDatabaseError(error, "Failed to delete tool."),
+      };
+    }
     revalidateAdminPaths();
     return { ok: true };
   } catch (err) {
@@ -127,14 +165,21 @@ export async function adminUpsertArticleAction(
   id: number | null,
   input: unknown
 ): Promise<AdminResult> {
+  if (id !== null && !adminIdSchema.safeParse(id).success) {
+    return { ok: false, error: "Invalid article ID." };
+  }
+
   const parsed = adminArticleSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid article data." };
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid article data.",
+    };
   }
 
   try {
     const { supabase, user } = await requireAdmin();
-    const payload = {
+    const basePayload = {
       slug: parsed.data.slug,
       title: parsed.data.title,
       category: parsed.data.category,
@@ -144,14 +189,20 @@ export async function adminUpsertArticleAction(
       featured: parsed.data.featured,
       published: parsed.data.published,
       tags: parsed.data.tags,
-      author_id: user.id,
     };
 
     const { error } = id
-      ? await supabase.from("articles").update(payload).eq("id", id)
-      : await supabase.from("articles").insert(payload);
+      ? await supabase.from("articles").update(basePayload).eq("id", id)
+      : await supabase
+          .from("articles")
+          .insert({ ...basePayload, author_id: user.id });
 
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      return {
+        ok: false,
+        error: formatSafeDatabaseError(error, "Failed to save article."),
+      };
+    }
     revalidateAdminPaths();
     return { ok: true, message: id ? "Article updated." : "Article created." };
   } catch (err) {
@@ -166,28 +217,53 @@ export async function adminToggleArticlePublishAction(
   id: number,
   published: boolean
 ): Promise<AdminResult> {
+  const parsedId = adminIdSchema.safeParse(id);
+  const parsedPublished = booleanSchema.safeParse(published);
+  if (!parsedId.success || !parsedPublished.success) {
+    return { ok: false, error: "Invalid article publish parameters." };
+  }
+
   try {
     const { supabase } = await requireAdmin();
     const { error } = await supabase
       .from("articles")
-      .update({ published })
-      .eq("id", id);
-    if (error) return { ok: false, error: error.message };
+      .update({ published: parsedPublished.data })
+      .eq("id", parsedId.data);
+    if (error) {
+      return {
+        ok: false,
+        error: formatSafeDatabaseError(error, "Failed to update publish state."),
+      };
+    }
     revalidateAdminPaths();
     return { ok: true };
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : "Failed to update publish state.",
+      error:
+        err instanceof Error ? err.message : "Failed to update publish state.",
     };
   }
 }
 
 export async function adminDeleteArticleAction(id: number): Promise<AdminResult> {
+  const parsedId = adminIdSchema.safeParse(id);
+  if (!parsedId.success) {
+    return { ok: false, error: "Invalid article ID." };
+  }
+
   try {
     const { supabase } = await requireAdmin();
-    const { error } = await supabase.from("articles").delete().eq("id", id);
-    if (error) return { ok: false, error: error.message };
+    const { error } = await supabase
+      .from("articles")
+      .delete()
+      .eq("id", parsedId.data);
+    if (error) {
+      return {
+        ok: false,
+        error: formatSafeDatabaseError(error, "Failed to delete article."),
+      };
+    }
     revalidateAdminPaths();
     return { ok: true };
   } catch (err) {
@@ -213,13 +289,22 @@ export async function adminUpdateFeedbackStatusAction(
       .update({ status: parsed.data.status })
       .eq("id", parsed.data.feedbackId);
 
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      return {
+        ok: false,
+        error: formatSafeDatabaseError(
+          error,
+          "Failed to update feedback status."
+        ),
+      };
+    }
     revalidateAdminPaths();
     return { ok: true };
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : "Failed to update feedback status.",
+      error:
+        err instanceof Error ? err.message : "Failed to update feedback status.",
     };
   }
 }
@@ -241,13 +326,19 @@ export async function adminUpdateSubscriptionAction(
       p_billing_cycle: parsed.data.billingCycle,
       p_verified_payment: parsed.data.verifiedPayment,
     });
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      return {
+        ok: false,
+        error: formatSafeDatabaseError(error, "Failed to update subscription."),
+      };
+    }
     revalidateAdminPaths();
     return { ok: true, message: "Subscription record updated." };
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : "Failed to update subscription.",
+      error:
+        err instanceof Error ? err.message : "Failed to update subscription.",
     };
   }
 }

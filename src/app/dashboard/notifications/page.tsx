@@ -2,16 +2,23 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { GlassCard } from "@/components/ui/glass-card";
 import { NotificationsManager } from "@/features/projects/components/notifications-manager";
-import { getDashboardOverviewData } from "@/features/projects/queries";
+import { getNotificationsPage } from "@/features/projects/queries";
+import { parsePageParam } from "@/lib/utils/pagination";
 
 export const metadata: Metadata = { title: "Notifications" };
 
-async function DashboardNotificationsContent() {
-  const { notifications } = await getDashboardOverviewData();
-  return <NotificationsManager notifications={notifications} />;
+interface PageProps {
+  searchParams: Promise<{ page?: string }>;
 }
 
-export default function DashboardNotificationsPage() {
+async function DashboardNotificationsContent({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const page = parsePageParam(params.page);
+  const { notifications, totalCount, totalPages, page: currentPage } = await getNotificationsPage(page);
+  return <NotificationsManager notifications={notifications} totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} />;
+}
+
+export default function DashboardNotificationsPage({ searchParams }: PageProps) {
   return (
     <Suspense
       fallback={
@@ -20,7 +27,7 @@ export default function DashboardNotificationsPage() {
         </GlassCard>
       }
     >
-      <DashboardNotificationsContent />
+      <DashboardNotificationsContent searchParams={searchParams} />
     </Suspense>
   );
 }

@@ -5,6 +5,7 @@ import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 import {
   adminDeleteArticleAction,
   adminDeleteToolAction,
@@ -30,7 +31,18 @@ import type {
   SubscriptionRow,
 } from "@/types/database";
 
-export function AdminUsersManager({ users }: { users: ProfileRow[] }) {
+interface PaginationProps {
+  totalCount?: number;
+  currentPage?: number;
+  totalPages?: number;
+}
+
+export function AdminUsersManager({
+  users,
+  totalCount,
+  currentPage = 1,
+  totalPages = 1,
+}: { users: ProfileRow[] } & PaginationProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -38,7 +50,7 @@ export function AdminUsersManager({ users }: { users: ProfileRow[] }) {
     <GlassCard variant="strong" className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-xl font-bold text-[var(--nexora-text)]">
-          User Management ({users.length})
+          User Management ({totalCount ?? users.length})
         </h1>
       </div>
 
@@ -117,11 +129,22 @@ export function AdminUsersManager({ users }: { users: ProfileRow[] }) {
           </tbody>
         </table>
       </div>
+
+      <PaginationControls
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+      />
     </GlassCard>
   );
 }
 
-export function AdminToolsManager({ tools }: { tools: ManagedToolRow[] }) {
+export function AdminToolsManager({
+  tools,
+  totalCount,
+  currentPage = 1,
+  totalPages = 1,
+}: { tools: ManagedToolRow[] } & PaginationProps) {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [slug, setSlug] = useState("");
   const [name, setName] = useState("");
@@ -261,7 +284,7 @@ export function AdminToolsManager({ tools }: { tools: ManagedToolRow[] }) {
 
       <div className="space-y-3 lg:col-span-7">
         <h2 className="font-display text-lg font-bold text-[var(--nexora-text)]">
-          Database Tools ({tools.length})
+          Database Tools ({totalCount ?? tools.length})
         </h2>
         {tools.map((tool) => (
           <GlassCard key={tool.id} variant="default" padding="sm">
@@ -292,6 +315,7 @@ export function AdminToolsManager({ tools }: { tools: ManagedToolRow[] }) {
                     setFormula(tool.formula);
                     setIsActive(tool.is_active);
                     setIsFeatured(tool.is_featured);
+                    setError(null);
                   }}
                   aria-label={`Edit ${tool.name}`}
                   className="glass-pill inline-flex h-8 w-8 items-center justify-center rounded-lg cursor-pointer"
@@ -301,11 +325,13 @@ export function AdminToolsManager({ tools }: { tools: ManagedToolRow[] }) {
                 <button
                   type="button"
                   disabled={isPending}
-                  onClick={() =>
+                  onClick={() => {
+                    setError(null);
                     startTransition(async () => {
-                      await adminDeleteToolAction(tool.id);
-                    })
-                  }
+                      const res = await adminDeleteToolAction(tool.id);
+                      if (!res.ok) setError(res.error);
+                    });
+                  }}
                   aria-label={`Delete ${tool.name}`}
                   className="glass-pill inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-400 cursor-pointer"
                 >
@@ -315,12 +341,23 @@ export function AdminToolsManager({ tools }: { tools: ManagedToolRow[] }) {
             </div>
           </GlassCard>
         ))}
+
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+        />
       </div>
     </div>
   );
 }
 
-export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
+export function AdminArticlesManager({
+  articles,
+  totalCount,
+  currentPage = 1,
+  totalPages = 1,
+}: { articles: ArticleRow[] } & PaginationProps) {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [slug, setSlug] = useState("");
   const [title, setTitle] = useState("");
@@ -328,6 +365,7 @@ export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
   const [readTime, setReadTime] = useState("5 min read");
+  const [tagsRaw, setTagsRaw] = useState("");
   const [published, setPublished] = useState(true);
   const [featured, setFeatured] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -341,6 +379,7 @@ export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
     setExcerpt("");
     setContent("");
     setReadTime("5 min read");
+    setTagsRaw("");
     setPublished(true);
     setFeatured(false);
     setError(null);
@@ -349,6 +388,12 @@ export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    const parsedTags = tagsRaw
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .slice(0, 10);
+
     startTransition(async () => {
       const res = await adminUpsertArticleAction(editingId, {
         slug,
@@ -359,7 +404,7 @@ export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
         readTime,
         published,
         featured,
-        tags: [],
+        tags: parsedTags,
       });
       if (!res.ok) {
         setError(res.error);
@@ -431,6 +476,14 @@ export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
               />
             </ToolField>
           </div>
+          <ToolField id="art-tags" label="Tags (comma separated)">
+            <ToolInput
+              id="art-tags"
+              value={tagsRaw}
+              onChange={(e) => setTagsRaw(e.target.value)}
+              placeholder="AI Studio, Security, Next.js"
+            />
+          </ToolField>
           <ToolField id="art-excerpt" label="Excerpt">
             <ToolTextarea
               id="art-excerpt"
@@ -476,7 +529,7 @@ export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
 
       <div className="space-y-3 lg:col-span-7">
         <h2 className="font-display text-lg font-bold text-[var(--nexora-text)]">
-          Knowledge Articles ({articles.length})
+          Knowledge Articles ({totalCount ?? articles.length})
         </h2>
         {articles.map((article) => (
           <GlassCard key={article.id} variant="default" padding="sm">
@@ -500,14 +553,16 @@ export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
                   variant="glass"
                   size="sm"
                   disabled={isPending}
-                  onClick={() =>
+                  onClick={() => {
+                    setError(null);
                     startTransition(async () => {
-                      await adminToggleArticlePublishAction(
+                      const res = await adminToggleArticlePublishAction(
                         article.id,
                         !article.published
                       );
-                    })
-                  }
+                      if (!res.ok) setError(res.error);
+                    });
+                  }}
                 >
                   {article.published ? "Unpublish" : "Publish"}
                 </Button>
@@ -521,8 +576,10 @@ export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
                     setExcerpt(article.excerpt);
                     setContent(article.content);
                     setReadTime(article.read_time);
+                    setTagsRaw(article.tags.join(", "));
                     setPublished(article.published);
                     setFeatured(article.featured);
+                    setError(null);
                   }}
                   aria-label={`Edit ${article.title}`}
                   className="glass-pill inline-flex h-8 w-8 items-center justify-center rounded-lg cursor-pointer"
@@ -532,11 +589,13 @@ export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
                 <button
                   type="button"
                   disabled={isPending}
-                  onClick={() =>
+                  onClick={() => {
+                    setError(null);
                     startTransition(async () => {
-                      await adminDeleteArticleAction(article.id);
-                    })
-                  }
+                      const res = await adminDeleteArticleAction(article.id);
+                      if (!res.ok) setError(res.error);
+                    });
+                  }}
                   aria-label={`Delete ${article.title}`}
                   className="glass-pill inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-400 cursor-pointer"
                 >
@@ -546,19 +605,33 @@ export function AdminArticlesManager({ articles }: { articles: ArticleRow[] }) {
             </div>
           </GlassCard>
         ))}
+
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+        />
       </div>
     </div>
   );
 }
 
-export function AdminFeedbackManager({ feedback }: { feedback: FeedbackRow[] }) {
+export function AdminFeedbackManager({
+  feedback,
+  totalCount,
+  currentPage = 1,
+  totalPages = 1,
+}: { feedback: FeedbackRow[] } & PaginationProps) {
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
 
   return (
     <GlassCard variant="strong" className="space-y-4">
       <h1 className="font-display text-xl font-bold text-[var(--nexora-text)]">
-        Feedback & Contact Inbox ({feedback.length})
+        Feedback & Contact Inbox ({totalCount ?? feedback.length})
       </h1>
+
+      {error && <ToolErrorBanner message={error} />}
 
       {feedback.length === 0 ? (
         <p className="text-sm text-[var(--nexora-muted)]">
@@ -591,12 +664,14 @@ export function AdminFeedbackManager({ feedback }: { feedback: FeedbackRow[] }) 
                   disabled={isPending}
                   className="w-36"
                   onChange={(e) => {
+                    setError(null);
                     const status = e.target.value as "new" | "reviewed" | "resolved";
                     startTransition(async () => {
-                      await adminUpdateFeedbackStatusAction({
+                      const res = await adminUpdateFeedbackStatusAction({
                         feedbackId: item.id,
                         status,
                       });
+                      if (!res.ok) setError(res.error);
                     });
                   }}
                 >
@@ -607,6 +682,12 @@ export function AdminFeedbackManager({ feedback }: { feedback: FeedbackRow[] }) 
               </div>
             </div>
           ))}
+
+          <PaginationControls
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalCount={totalCount}
+          />
         </div>
       )}
     </GlassCard>
@@ -616,18 +697,24 @@ export function AdminFeedbackManager({ feedback }: { feedback: FeedbackRow[] }) 
 export function AdminSubscriptionsManager({
   subscriptions,
   users,
+  totalCount,
+  currentPage = 1,
+  totalPages = 1,
 }: {
   subscriptions: SubscriptionRow[];
-  users: ProfileRow[];
-}) {
+  users: Array<Pick<ProfileRow, "id" | "email">>;
+} & PaginationProps) {
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const userMap = new Map(users.map((u) => [u.id, u.email]));
 
   return (
     <GlassCard variant="strong" className="space-y-4">
       <h1 className="font-display text-xl font-bold text-[var(--nexora-text)]">
-        Subscription Management ({subscriptions.length})
+        Subscription Management ({totalCount ?? subscriptions.length})
       </h1>
+
+      {error && <ToolErrorBanner message={error} />}
 
       {subscriptions.length === 0 ? (
         <p className="text-sm text-[var(--nexora-muted)]">
@@ -655,17 +742,20 @@ export function AdminSubscriptionsManager({
                       aria-label={`Plan for subscription ${sub.id}`}
                       value={sub.plan}
                       disabled={isPending}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        setError(null);
+                        const plan = e.target.value;
                         startTransition(async () => {
-                          await adminUpdateSubscriptionAction({
+                          const res = await adminUpdateSubscriptionAction({
                             subscriptionId: sub.id,
-                            plan: e.target.value,
+                            plan,
                             status: sub.status,
                             billingCycle: sub.billing_cycle,
                             verifiedPayment: sub.verified_payment,
                           });
-                        })
-                      }
+                          if (!res.ok) setError(res.error);
+                        });
+                      }}
                     >
                       <option value="free" className="bg-[var(--nexora-bg-secondary)]">free</option>
                       <option value="plus" className="bg-[var(--nexora-bg-secondary)]">plus</option>
@@ -678,17 +768,20 @@ export function AdminSubscriptionsManager({
                       aria-label={`Status for subscription ${sub.id}`}
                       value={sub.status}
                       disabled={isPending}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        setError(null);
+                        const status = e.target.value;
                         startTransition(async () => {
-                          await adminUpdateSubscriptionAction({
+                          const res = await adminUpdateSubscriptionAction({
                             subscriptionId: sub.id,
                             plan: sub.plan,
-                            status: e.target.value,
+                            status,
                             billingCycle: sub.billing_cycle,
                             verifiedPayment: sub.verified_payment,
                           });
-                        })
-                      }
+                          if (!res.ok) setError(res.error);
+                        });
+                      }}
                     >
                       <option value="active" className="bg-[var(--nexora-bg-secondary)]">active</option>
                       <option value="trialing" className="bg-[var(--nexora-bg-secondary)]">trialing</option>
@@ -707,6 +800,12 @@ export function AdminSubscriptionsManager({
           </table>
         </div>
       )}
+
+      <PaginationControls
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+      />
     </GlassCard>
   );
 }

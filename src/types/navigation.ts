@@ -30,7 +30,8 @@ export interface FeaturedToolPreview {
     | "clock"
     | "qrCode"
     | "shieldKey"
-    | "tag";
+    | "tag"
+    | "scale";
 }
 
 export interface ExploreCategoryPreview {

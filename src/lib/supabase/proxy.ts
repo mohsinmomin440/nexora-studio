@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import { sanitizeRedirectPath } from "@/lib/utils/security";
 import type { Database } from "@/types/database";
 
 const PROTECTED_PREFIXES = ["/dashboard", "/workspace", "/projects", "/admin"];
@@ -10,6 +11,13 @@ function matchesPrefix(pathname: string, prefixes: string[]): boolean {
   return prefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
+}
+
+function copyCookies(source: NextResponse, target: NextResponse): NextResponse {
+  source.cookies.getAll().forEach((cookie) => {
+    target.cookies.set(cookie);
+  });
+  return target;
 }
 
 export async function updateSession(request: NextRequest) {
@@ -43,22 +51,35 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Always verify session token via getClaims() before reading user state
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
+  let claims: Record<string, unknown> | undefined;
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    if (!error) {
+      claims = data?.claims;
+    }
+  } catch (err) {
+    console.error("[proxy] Failed to verify session claims:", err);
+  }
+
   const pathname = request.nextUrl.pathname;
 
   if (!claims && matchesPrefix(pathname, PROTECTED_PREFIXES)) {
     const redirectUrl = request.nextUrl.clone();
+    const safeNext = sanitizeRedirectPath(
+      `${pathname}${request.nextUrl.search}`,
+      "/dashboard"
+    );
     redirectUrl.pathname = "/login";
-    redirectUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(redirectUrl);
+    redirectUrl.search = "";
+    redirectUrl.searchParams.set("next", safeNext);
+    return copyCookies(supabaseResponse, NextResponse.redirect(redirectUrl));
   }
 
   if (claims && matchesPrefix(pathname, AUTH_ENTRY_ROUTES)) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/dashboard";
     redirectUrl.search = "";
-    return NextResponse.redirect(redirectUrl);
+    return copyCookies(supabaseResponse, NextResponse.redirect(redirectUrl));
   }
 
   return supabaseResponse;

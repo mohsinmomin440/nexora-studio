@@ -14,16 +14,16 @@ export default function KnowledgePage() {
   const articles = getAllArticles();
 
   return (
-    <div className="py-12 sm:py-16">
+    <div className="py-6 sm:py-10">
       <Container>
-        <div className="mb-10 max-w-3xl">
+        <div className="mb-6 max-w-2xl">
           <Badge variant="accent">NEXORA Knowledge</Badge>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[var(--nexora-text)] sm:text-4xl">
             Perspectives for{" "}
             <span className="text-gradient-accent">modern builders.</span>
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[var(--nexora-muted)] sm:text-lg">
-            Original articles and practical guides covering AI system design, calm productivity, financial clarity, and digital craft.
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--nexora-muted)] sm:text-base">
+            Concise guides on AI architecture, calm productivity, and product design.
           </p>
         </div>
 

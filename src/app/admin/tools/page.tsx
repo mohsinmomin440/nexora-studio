@@ -2,20 +2,27 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { GlassCard } from "@/components/ui/glass-card";
 import { AdminToolsManager } from "@/features/admin/components/admin-managers";
-import { getAdminBundle } from "@/features/admin/queries";
+import { getAdminToolsPage } from "@/features/admin/queries";
+import { parsePageParam } from "@/lib/utils/pagination";
 
 export const metadata: Metadata = { title: "Tools" };
 
-async function AdminToolsContent() {
-  const bundle = await getAdminBundle();
-  if (!bundle.authorized) return null;
-  return <AdminToolsManager tools={bundle.tools} />;
+interface PageProps {
+  searchParams: Promise<{ page?: string }>;
 }
 
-export default function AdminToolsPage() {
+async function AdminToolsContent({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const page = parsePageParam(params.page);
+  const { authorized, tools, totalCount, totalPages, page: currentPage } = await getAdminToolsPage(page);
+  if (!authorized) return null;
+  return <AdminToolsManager tools={tools} totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} />;
+}
+
+export default function AdminToolsPage({ searchParams }: PageProps) {
   return (
     <Suspense fallback={<GlassCard variant="default"><p className="text-sm text-[var(--nexora-muted)]">Loading tools...</p></GlassCard>}>
-      <AdminToolsContent />
+      <AdminToolsContent searchParams={searchParams} />
     </Suspense>
   );
 }

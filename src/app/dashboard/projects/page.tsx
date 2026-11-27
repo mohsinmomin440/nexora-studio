@@ -2,16 +2,23 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { GlassCard } from "@/components/ui/glass-card";
 import { ProjectsManager } from "@/features/projects/components/projects-manager";
-import { getDashboardOverviewData } from "@/features/projects/queries";
+import { getProjectsPage } from "@/features/projects/queries";
+import { parsePageParam } from "@/lib/utils/pagination";
 
 export const metadata: Metadata = { title: "Projects" };
 
-async function DashboardProjectsContent() {
-  const { projects } = await getDashboardOverviewData();
-  return <ProjectsManager projects={projects} />;
+interface PageProps {
+  searchParams: Promise<{ page?: string }>;
 }
 
-export default function DashboardProjectsPage() {
+async function DashboardProjectsContent({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const page = parsePageParam(params.page);
+  const { projects, totalCount, totalPages, page: currentPage } = await getProjectsPage(page);
+  return <ProjectsManager projects={projects} totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} />;
+}
+
+export default function DashboardProjectsPage({ searchParams }: PageProps) {
   return (
     <Suspense
       fallback={
@@ -20,7 +27,7 @@ export default function DashboardProjectsPage() {
         </GlassCard>
       }
     >
-      <DashboardProjectsContent />
+      <DashboardProjectsContent searchParams={searchParams} />
     </Suspense>
   );
 }
