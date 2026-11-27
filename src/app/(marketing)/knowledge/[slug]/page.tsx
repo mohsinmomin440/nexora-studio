@@ -10,6 +10,7 @@ import {
   getArticleBySlug,
   getRelatedArticles,
 } from "@/features/knowledge/data/articles";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export function generateStaticParams() {
   return getAllArticles().map((article) => ({ slug: article.slug }));
@@ -25,10 +26,13 @@ export async function generateMetadata(
     return { title: "Article Not Found" };
   }
 
-  return {
+  return buildPageMetadata({
     title: article.title,
     description: article.excerpt,
-  };
+    path: `/knowledge/${article.slug}`,
+    type: "article",
+    tags: article.tags,
+  });
 }
 
 export default async function KnowledgeArticlePage(

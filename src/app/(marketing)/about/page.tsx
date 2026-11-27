@@ -6,12 +6,14 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { GlassCard } from "@/components/ui/glass-card";
 import { SITE_CONFIG } from "@/lib/constants/site";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About NEXORA",
   description:
     "Learn about NEXORA's mission, vision, architectural principles, and unified digital ecosystem.",
-};
+  path: "/about",
+});
 
 const BRAND_TRAITS = [
   "Futuristic",

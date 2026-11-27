@@ -68,6 +68,14 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: "/opengraph-image",
+        destination: "/og-image.jpg",
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

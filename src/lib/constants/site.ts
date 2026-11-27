@@ -17,6 +17,9 @@ function resolveSiteUrl(): string {
 export const SITE_CONFIG = {
   name: "NEXORA",
   tagline: "Beyond Ideas. Beyond Limits.",
+  seoTitle: "NEXORA — Digital Tools, AI Studio & Workspace",
+  seoDescription:
+    "Beyond Ideas. Beyond Limits. 16+ instant digital tools, 9 AI Studio workflows, Knowledge Hub, and your personal workspace.",
   heroHeading: "Ideas deserve a bigger universe.",
   heroSubtitle:
     "Precision digital tools, AI workflows, and a focused workspace—in one clean space.",

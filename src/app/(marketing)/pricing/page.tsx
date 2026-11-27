@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { PricingClient } from "@/features/pricing/components/pricing-client";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Pricing Plans",
   description:
     "Compare NEXORA FREE, PLUS, PRO, and BUSINESS plans across digital tools, AI Studio usage, and workspace capabilities.",
-};
+  path: "/pricing",
+});
 
 export default function PricingPage() {
   return (

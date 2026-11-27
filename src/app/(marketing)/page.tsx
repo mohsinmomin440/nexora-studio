@@ -8,13 +8,14 @@ import { HeroSection } from "@/components/sections/hero-section";
 import { HighlightsSection } from "@/components/sections/highlights-section";
 import { WorkspaceSection } from "@/components/sections/workspace-section";
 import { SITE_CONFIG } from "@/lib/constants/site";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
-  },
-  description: SITE_CONFIG.description,
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: SITE_CONFIG.seoTitle,
+  description: SITE_CONFIG.seoDescription,
+  path: "/",
+  absoluteTitle: true,
+});
 
 export default function HomePage() {
   return (

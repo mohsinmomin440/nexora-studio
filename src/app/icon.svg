@@ -1,29 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#111A2E" />
-      <stop offset="100%" stop-color="#0A1020" />
+    <linearGradient id="shell" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B2644" stop-opacity="0.98" />
+      <stop offset="55%" stop-color="#111A2E" stop-opacity="0.99" />
+      <stop offset="100%" stop-color="#0A1020" stop-opacity="1" />
     </linearGradient>
-    <linearGradient id="leftPillar" x1="16" y1="14" x2="26" y2="50" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#B8B0FF" />
-      <stop offset="50%" stop-color="#7565DB" />
-      <stop offset="100%" stop-color="#483AA8" />
+    <linearGradient id="leftMetal" x1="14" y1="14" x2="26" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4E1FF" />
+      <stop offset="35%" stop-color="#8F80F0" />
+      <stop offset="100%" stop-color="#4F40B8" />
     </linearGradient>
-    <linearGradient id="diagonalPrism" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#8B7CF2" stop-opacity="0.95" />
-      <stop offset="50%" stop-color="#3B82F6" stop-opacity="0.88" />
-      <stop offset="100%" stop-color="#22C5E8" stop-opacity="0.95" />
+    <linearGradient id="rightMetal" x1="38" y1="14" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B8F3FF" />
+      <stop offset="45%" stop-color="#22C5E8" />
+      <stop offset="100%" stop-color="#2563EB" />
     </linearGradient>
-    <linearGradient id="rightPillar" x1="38" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#7AE6FA" />
-      <stop offset="55%" stop-color="#22C5E8" />
-      <stop offset="100%" stop-color="#1D4ED8" />
+    <linearGradient id="glassDiag" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A698FA" stop-opacity="0.92" />
+      <stop offset="48%" stop-color="#3B82F6" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#22C5E8" stop-opacity="0.94" />
+    </linearGradient>
+    <linearGradient id="edgeGlow" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7565DB" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#22C5E8" stop-opacity="0.9" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#bg)" />
-  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#7565DB" stroke-opacity="0.35" stroke-width="1.5" />
-  <path d="M16 50V18.5L23.5 14V45.5L16 50Z" fill="url(#leftPillar)" />
-  <path d="M40.5 50V18.5L48 14V45.5L40.5 50Z" fill="url(#rightPillar)" />
-  <path d="M16 18.5L23.5 14L48 45.5L40.5 50L16 18.5Z" fill="url(#diagonalPrism)" />
-  <path d="M16 18.5L23.5 14L48 45.5L40.5 50L16 18.5Z" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#shell)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="url(#edgeGlow)" stroke-width="1.5" />
+  <path d="M12 10H52" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1" stroke-linecap="round" />
+  <path d="M19 48.5V19.5L26 15.5V44.5L19 48.5Z" fill="#0B1328" fill-opacity="0.6" />
+  <path d="M42 48.5V19.5L49 15.5V44.5L42 48.5Z" fill="#0B1328" fill-opacity="0.6" />
+  <path d="M15.5 49.5V18.5L23.5 14V45L15.5 49.5Z" fill="url(#leftMetal)" />
+  <path d="M15.5 18.5L23.5 14V45" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.9" />
+  <path d="M40.5 50V19L48.5 14.5V45.5L40.5 50Z" fill="url(#rightMetal)" />
+  <path d="M40.5 19L48.5 14.5V45.5" stroke="#FFFFFF" stroke-opacity="0.52" stroke-width="0.9" />
+  <path d="M15.5 18.5L23.5 14L48.5 45.5L40.5 50L15.5 18.5Z" fill="url(#glassDiag)" />
+  <path d="M15.5 18.5L23.5 14L48.5 45.5L40.5 50L15.5 18.5Z" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1" />
+  <path d="M19.8 16.5L44.2 47.4" stroke="#E0F7FF" stroke-opacity="0.65" stroke-width="1" stroke-linecap="round" />
 </svg>

@@ -4,12 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { GlassCard } from "@/components/ui/glass-card";
 import { ContactForm } from "@/features/contact/components/contact-form";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Contact & Feedback",
   description:
     "Send product feedback, tool suggestions, or inquiries directly through NEXORA's validated submission pipeline.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (
